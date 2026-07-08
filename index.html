@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Math Arena</title>
+<meta name="theme-color" content="#f7f8f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Math Arena">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icon.png">
+<link rel="icon" href="./assets/favicon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#080a0b;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',system-ui,sans-serif;
+  display:flex;align-items:flex-start;justify-content:center;
+  min-height:100%;padding:20px 0;
+}
+#phone{
+  width:390px;height:844px;
+  background:#101214;border-radius:44px;
+  border:8px solid #1c1f22;
+  box-shadow:0 0 0 1px #2c3035,0 48px 140px rgba(0,0,0,0.9);
+  overflow:hidden;position:relative;flex-shrink:0;
+  display:flex;flex-direction:column;
+}
+.status-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 22px 4px;height:44px;flex-shrink:0;
+  color:#f6f7f2;font-size:13px;font-weight:700;z-index:10;
+}
+#main{
+  flex:1;overflow:hidden;display:flex;flex-direction:column;
+  position:relative;
+}
+#tabbar{
+  background:#181b1f;border:1px solid #2e343a;border-radius:14px;
+  display:none;gap:4px;padding:8px;
+  margin:0 12px 14px;flex-shrink:0;
+}
+.tab-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  height:44px;border-radius:8px;border:none;background:transparent;
+  cursor:pointer;font-size:11px;font-weight:900;color:#a9b1ad;
+  font-family:inherit;
+}
+.tab-btn.on{background:#24282d;color:#f6f7f2}
+.page{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px 18px;display:flex;flex-direction:column;gap:14px;
+  scrollbar-width:none;
+}
+.page::-webkit-scrollbar{display:none}
+.page.with-tabs{padding-bottom:16px}
+/* Compact home header */
+.home-hdr{display:flex;align-items:center;justify-content:space-between;padding:4px 0 2px}
+.home-hdr-left{display:flex;flex-direction:column;gap:3px}
+.home-hdr-title{color:#f6f7f2;font-size:20px;font-weight:900;letter-spacing:0}
+.home-hdr-stats{color:#a9b1ad;font-size:12px;font-weight:700}
+.lvl-badge{background:#2d6a4f;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:900;color:#eef2eb;text-transform:uppercase}
+/* Buttons */
+.quick-start{
+  background:#8ed8b5;border-radius:10px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;min-height:60px;gap:2px;
+  padding:0 18px;border:none;cursor:pointer;width:100%;font-family:inherit;
+}
+.quick-start .qs-t{font-size:17px;font-weight:900;color:#101214}
+.quick-start .qs-s{font-size:12px;font-weight:700;color:#2d6a4f}
+.menu-grid{display:flex;gap:10px}
+.home-action{
+  background:#16191c;border:1px solid #272d33;border-radius:10px;
+  flex:1;min-height:90px;display:flex;flex-direction:column;
+  justify-content:center;gap:6px;padding:14px;cursor:pointer;border:none;
+  border:1px solid #272d33;font-family:inherit;
+}
+.home-action .ha-t{font-size:17px;font-weight:900;color:#f6f7f2}
+.home-action .ha-s{font-size:12px;font-weight:700;color:#a9b1ad;line-height:1.4}
+/* Screen header */
+.s-header{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+.eyebrow{font-size:12px;font-weight:900;color:#8ed8b5;text-transform:uppercase}
+.s-title{font-size:28px;font-weight:900;color:#f6f7f2;line-height:1.2}
+/* Panel */
+.panel{background:#16191c;border:1px solid #272d33;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel-title{font-size:15px;font-weight:900;color:#f6f7f2}
+.body-txt{font-size:14px;font-weight:600;color:#c7d0ca;line-height:1.5}
+.help-txt{font-size:12px;font-weight:700;color:#a9b1ad;line-height:1.4}
+/* Primary button */
+.primary-btn{
+  background:#8ed8b5;border:none;border-radius:10px;min-height:54px;
+  display:flex;align-items:center;justify-content:center;width:100%;
+  cursor:pointer;font-family:inherit;
+}
+.primary-btn span{font-size:16px;font-weight:900;color:#101214}
+/* Choices */
+.seg-row,.choice-row{display:flex;gap:10px}
+.choice-row{gap:8px}
+.choice{
+  flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
+  background:#24282d;border:none;border-radius:8px;font-size:14px;font-weight:900;
+  color:#d8ded6;cursor:pointer;padding:0 10px;text-align:center;font-family:inherit;
+}
+.choice.on{background:#f6f7f2;color:#101214}
+.pat-grid{display:flex;flex-wrap:wrap;gap:8px}
+.pat-choice{
+  flex:1 1 calc(50% - 4px);min-height:46px;display:flex;align-items:center;
+  justify-content:center;background:#24282d;border:none;border-radius:8px;
+  font-size:14px;font-weight:900;color:#d8ded6;cursor:pointer;padding:0 10px;
+  text-align:center;font-family:inherit;
+}
+.pat-choice.on{background:#f6f7f2;color:#101214}
+/* Scenarios */
+.sc-list{display:flex;flex-direction:column;gap:10px}
+.sc-panel{background:#16191c;border:1px solid #272d33;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.sc-head{display:flex;flex-direction:column;gap:4px}
+.sc-head-t{font-size:16px;font-weight:900;color:#f6f7f2}
+.sc-head-d{font-size:12px;font-weight:700;color:#9ea8a2;line-height:1.4}
+.sc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;
+  background:#24282d;border:1px solid #343b43;border-radius:8px;
+  font-size:13px;font-weight:900;color:#d8ded6;cursor:pointer;font-family:inherit;
+}
+.chip.on{background:#f6f7f2;color:#101214;border-color:#f6f7f2}
+.chip.disabled{background:#15181b;border-color:#252b31;opacity:0.7;cursor:default;pointer-events:none}
+.chip.disabled span{color:#707a75}
+.chip .soon{font-size:10px;font-weight:900;color:#8ed8b5;text-transform:uppercase}
+/* Metric */
+.metric-row{display:flex;gap:10px}
+.metric{flex:1;background:#16191c;border:1px solid #272d33;border-radius:10px;min-height:80px;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.metric-v{font-size:24px;font-weight:900;color:#f6f7f2}
+.metric-l{font-size:11px;font-weight:800;color:#a9b1ad;text-transform:uppercase}
+/* Countdown */
+.center-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.stage-lbl{font-size:15px;font-weight:800;color:#a9b1ad;text-transform:uppercase}
+.cd-num{font-size:96px;font-weight:900;color:#f6f7f2;line-height:1}
+/* Active round */
+.round-page{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px 14px 12px;gap:8px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.round-page::-webkit-scrollbar{display:none}
+.timer-track{height:4px;border-radius:2px;overflow:hidden;background:transparent}
+#timer-bar{height:4px;border-radius:2px;width:100%;background:#8ed8b5;transition:background 0.3s}
+.prog-row{display:flex;justify-content:space-between}
+.prog-txt{font-size:12px;font-weight:800;color:#a9b1ad;text-transform:uppercase}
+.q-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 10px;position:relative}
+.feedback-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none}
+.fb-card{border-radius:12px;min-width:190px;padding:20px 28px;display:flex;flex-direction:column;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,0.5)}
+.fb-card.good{background:#1a6048}.fb-card.bad{background:#7a2e2e}
+.fb-title{font-size:30px;font-weight:900;color:#f6f7f2}
+.fb-detail{font-size:15px;font-weight:800;color:#e7eee8;margin-top:4px}
+.pat-tag{font-size:13px;font-weight:900;color:#8ed8b5;text-transform:uppercase}
+.q-meta-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.q-text{font-size:32px;font-weight:900;color:#f6f7f2;text-align:center;line-height:1.25}
+.ans-display{background:#f6f7f2;border-radius:10px;min-height:58px;min-width:68%;display:flex;align-items:center;justify-content:center;padding:0 20px}
+.ans-text{font-size:30px;font-weight:900;color:#101214;text-align:center;min-height:1.2em}
+.tip-btn{background:#24282d;border:1px solid #3d464f;border-radius:8px;min-height:42px;min-width:140px;display:flex;align-items:center;justify-content:center;padding:0 14px;cursor:pointer;font-family:inherit;border:1px solid #3d464f}
+.tip-btn span{font-size:13px;font-weight:900;color:#f6f7f2}
+/* Tip card */
+.tip-card{align-self:stretch;background:#181b1f;border:1px solid #2e343a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;width:100%}
+.tip-title{font-size:14px;font-weight:900;color:#f6f7f2;text-align:center}
+.tip-body{font-size:13px;font-weight:650;color:#c7d0ca;text-align:left;line-height:1.5}
+.diag-row{display:flex;gap:8px}
+.diag-box{flex:1;min-height:56px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.diag-box:nth-child(1){background:#2d6a4f}.diag-box:nth-child(2){background:#335c67}.diag-box:nth-child(3){background:#4a4e72}
+.diag-lbl{font-size:9px;font-weight:900;color:#f6f7f2;text-align:center;text-transform:uppercase}
+.diag-val{font-size:13px;font-weight:900;color:#f6f7f2;text-align:center}
+/* Keypad */
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0}
+.key{height:56px;display:flex;align-items:center;justify-content:center;background:#24282d;border:none;border-radius:10px;font-size:18px;font-weight:900;color:#f6f7f2;cursor:pointer;font-family:inherit;user-select:none;transition:background 0.07s}
+.key:active{background:#3a4048}
+.key.primary{background:#8ed8b5;color:#101214}
+.key.primary:active{background:#6bc99a}
+.key.action{font-size:14px;color:#c7d0ca}
+/* Round complete */
+.xp-banner{background:#1a2e24;border:1px solid #2d5c42;border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:16px 20px;gap:4px}
+.xp-val{font-size:32px;font-weight:900;color:#8ed8b5}
+.xp-lbl{font-size:13px;font-weight:800;color:#6baa8c}
+.res-list{display:flex;flex-direction:column;gap:8px}
+.res-row{background:#181b1f;border:1px solid #2e343a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.res-prompt{font-size:15px;font-weight:800;color:#f6f7f2}
+.res-meta{font-size:11px;font-weight:800;color:#8a9dcc;text-transform:uppercase}
+.res-ans-row{display:flex;justify-content:space-between;align-items:center}
+.good{color:#8ed8b5;font-size:13px;font-weight:900}.bad{color:#ff9b93;font-size:13px;font-weight:900}.neutral{color:#9ea8a2;font-size:13px;font-weight:800}
+.res-time{color:#9ea8a2;font-size:12px;font-weight:700}
+/* Stats */
+.timing-bars{display:flex;align-items:flex-end;gap:8px;height:140px}
+.tb-slot{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.tb-fill{background:#8ed8b5;border-radius:5px;width:100%;min-height:12px}
+.tb-lbl{font-size:9px;font-weight:800;color:#9ea8a2}
+.pt-list{display:flex;flex-direction:column;gap:10px}
+.pt-row{background:#111417;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px}
+.pt-main{flex:1;display:flex;flex-direction:column;gap:3px}
+.pt-title{font-size:14px;font-weight:900;color:#f6f7f2}
+.pt-meta{font-size:11px;font-weight:700;color:#9ea8a2}
+.pt-vals{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.pt-time{font-size:15px;font-weight:900;color:#f6f7f2}
+/* Profile */
+.lvl-title{font-size:26px;font-weight:900;color:#f6f7f2}
+.xp-total{font-size:15px;font-weight:800;color:#8ed8b5}
+.xp-track{background:#24282d;border-radius:4px;height:8px;overflow:hidden}
+.xp-fill{background:#8ed8b5;border-radius:4px;height:100%}
+.streak-val{font-size:26px;font-weight:900;color:#f6f7f2}
+/* Tier cards */
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tier-card{border-radius:10px;border:1px solid;padding:14px 10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;font-family:inherit;background:transparent;text-align:left}
+.tier-card.easy{border-color:#2d6a4f;background:#0e1f18}
+.tier-card.medium{border-color:#8a6200;background:#1f1800}
+.tier-card.hard{border-color:#7a2e2e;background:#1f0e0e}
+.tier-name{font-size:15px;font-weight:900}
+.tier-card.easy .tier-name{color:#8ed8b5}
+.tier-card.medium .tier-name{color:#ffaa44}
+.tier-card.hard .tier-name{color:#ff9b93}
+.tier-desc{font-size:11px;font-weight:700;color:#9ea8a2;line-height:1.4}
+/* Preset items */
+.preset-list{display:flex;flex-direction:column;gap:8px}
+.preset-item{background:#16191c;border:1px solid #272d33;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.preset-badge{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+.badge-easy{background:#0e1f18;color:#8ed8b5}
+.badge-medium{background:#1f1800;color:#ffaa44}
+.badge-hard{background:#1f0e0e;color:#ff9b93}
+.badge-custom{background:#1a1e28;color:#8a9dcc}
+.preset-info{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.preset-name{font-size:15px;font-weight:900;color:#f6f7f2}
+.preset-meta{font-size:11px;font-weight:700;color:#9ea8a2;line-height:1.4}
+.preset-note{font-size:11px;font-weight:700;color:#6baa8c;margin-top:2px}
+.preset-actions{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#24282d;border:none;border-radius:7px;color:#a9b1ad;cursor:pointer;font-size:13px;font-family:inherit}
+/* Note area */
+.note-panel{background:#16191c;border:1px solid #272d33;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.note-textarea{background:#101214;border:1px solid #3d464f;border-radius:8px;color:#f6f7f2;font-size:13px;font-family:inherit;font-weight:600;padding:10px;resize:none;width:100%;height:70px;outline:none;line-height:1.4}
+.note-textarea::placeholder{color:#5a6360}
+/* Secondary button */
+.sec-btn{background:#24282d;border:none;border-radius:10px;min-height:48px;display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer;font-family:inherit}
+.sec-btn span{font-size:15px;font-weight:900;color:#f6f7f2}
+/* Text input */
+.text-input{background:#101214;border:1px solid #3d464f;border-radius:8px;color:#f6f7f2;font-size:15px;font-family:inherit;font-weight:700;padding:12px;width:100%;outline:none}
+.text-input::placeholder{color:#5a6360}
+/* Section label */
+.section-lbl{font-size:11px;font-weight:900;color:#6baa8c;text-transform:uppercase;margin-top:4px}
+/* Back row */
+.back-row{display:flex;align-items:center;gap:10px;padding-top:4px}
+.back-btn{background:none;border:none;color:#8ed8b5;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;padding:0}
+/* Settings dots button */
+.dots-btn{background:none;border:none;color:#a9b1ad;font-size:16px;cursor:pointer;font-family:inherit;letter-spacing:3px;padding:4px 6px;border-radius:6px;line-height:1}
+.dots-btn:hover,.dots-btn:active{background:#24282d;color:#f6f7f2}
+/* Smart mode */
+.tier-card.smart{border-color:#3a4563;background:#1a1e28}
+.tier-card.smart .tier-name{color:#8a9dcc}
+.diff-badge{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 12px;font-size:13px;font-weight:900}
+.diff-dots{display:flex;gap:3px;align-items:center}
+.diff-dot{width:7px;height:7px;border-radius:50%}
+.diff-d1{background:#132b20;border:1px solid #8ed8b5;color:#8ed8b5}
+.diff-d2{background:#1a3020;border:1px solid #5cb88a;color:#5cb88a}
+.diff-d3{background:#2e2010;border:1px solid #ffaa44;color:#ffaa44}
+.diff-d4{background:#2e1a08;border:1px solid #ff7b35;color:#ff7b35}
+.diff-d5{background:#2e0f0f;border:1px solid #ff4d4d;color:#ff4d4d}
+.smart-home-card{background:#1a1e28;border:1px solid #3a4563;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;gap:10px;width:100%;text-align:left}
+.smart-home-l{display:flex;flex-direction:column;gap:4px}
+.smart-home-title{font-size:17px;font-weight:900;color:#8a9dcc}
+.smart-home-sub{font-size:12px;font-weight:700;color:#9ea8a2;line-height:1.4}
+.smart-home-badge{font-size:20px;font-weight:900;color:#3a4563}
+.shift-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.shift-pat{color:#c7d0ca;font-size:13px;font-weight:700}
+.shift-up{color:#8ed8b5;font-size:13px;font-weight:900}
+.shift-dn{color:#ff9b93;font-size:13px;font-weight:900}
+
+/* ═══ THEME TOKENS ═══ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap');
+
+/* Mint — MindMath-style cream + soft pastel sage (default) */
+body[data-theme="mint"]{
+  --app-bg:#e9e4d9; --paper:#f5f0e8; --surface:#faf6ee; --surface-soft:#dde6d6; --soft-active:#ceddc6;
+  --ink:#2d3a2e; --muted:#7a8a7b; --line:#e6e0d2; --on-accent:#ffffff;
+  --pine:#7d9b76; --pine-strong:#6a8763; --pine-soft:#dce5d4; --sage:#a8c0a0; --amber:#b08a2e; --clay:#c98b86; --blue:#6f8a7c;
+  --good:#5f8d6a; --bad:#c47a7a; --neutral:#7a8a7b;
+  --c-easy-bg:#e3efdc; --c-easy-bd:#b9d3ab; --c-easy-tx:#557a4d;
+  --c-med-bg:#f6efd9; --c-med-bd:#e0cf95; --c-med-tx:#857016;
+  --c-hard-bg:#f6e7e1; --c-hard-bd:#ddb9ad; --c-hard-tx:#a8584a;
+  --c-info-bg:#e1ebe4; --c-info-bd:#b8cfc2; --c-info-tx:#4d7a63;
+  --diag1:#dce5d4; --diag2:#e6efe6; --diag3:#f3ecda;
+  --heat0:#e6efe2; --heat1:#c3ddb5; --heat2:#a8c79a; --heat3:#82a878; --heat4:#5f8456;
+  --pulse-good:#d3e8cf; --pulse-bad:#f0dcd6;
+  --card-shadow:0 6px 22px rgba(125,155,118,0.16); --btn-shadow:0 10px 24px rgba(125,155,118,0.26); --pop-shadow:0 -8px 40px rgba(45,58,46,0.18);
+  --placeholder:#a7b1a8;
+}
+/* Ocean — vivid cool blue light */
+body[data-theme="ocean"]{
+  --app-bg:#cdddf2; --paper:#e2ecfa; --surface:#f5f9ff; --surface-soft:#d3e2f7; --soft-active:#bdd2f1;
+  --ink:#15233d; --muted:#566c8c; --line:#cbdcf2; --on-accent:#ffffff;
+  --pine:#2b6fd4; --pine-strong:#1f59b4; --pine-soft:#cfe2fb; --sage:#6f9ad4; --amber:#c08a1f; --clay:#cf5648; --blue:#2b6fd4;
+  --good:#2f8f6b; --bad:#cf5648; --neutral:#566c8c;
+  --c-easy-bg:#e2f2ec; --c-easy-bd:#aed6c4; --c-easy-tx:#2f7d5b;
+  --c-med-bg:#fbf1d8; --c-med-bd:#e6cd92; --c-med-tx:#876312;
+  --c-hard-bg:#fce7e4; --c-hard-bd:#e6b3aa; --c-hard-tx:#b1493b;
+  --c-info-bg:#dbe8fc; --c-info-bd:#b3cdf4; --c-info-tx:#2b6fd4;
+  --diag1:#cfe2fb; --diag2:#dfe9fa; --diag3:#fbf0d8;
+  --heat0:#d3e2f7; --heat1:#aeccf2; --heat2:#74a4e8; --heat3:#3f78d8; --heat4:#2b6fd4;
+  --pulse-good:#d0e8d8; --pulse-bad:#f4d6d2;
+  --card-shadow:0 6px 22px rgba(24,46,86,0.12); --btn-shadow:0 10px 24px rgba(43,111,212,0.28); --pop-shadow:0 -8px 40px rgba(24,46,86,0.2);
+  --placeholder:#8fa3c2;
+}
+/* Midnight — soft slate dark */
+body[data-theme="midnight"]{
+  --app-bg:#161b21; --paper:#1e242c; --surface:#283039; --surface-soft:#333d47; --soft-active:#404b57;
+  --ink:#eef2f0; --muted:#a6b1ad; --line:#3a4550; --on-accent:#0d1512;
+  --pine:#86d6ad; --pine-strong:#72c79c; --pine-soft:#21463a; --sage:#6a9684; --amber:#ffb24f; --clay:#ff9f97; --blue:#9aacd6;
+  --good:#92dcba; --bad:#ff9f97; --neutral:#a6b1ad;
+  --c-easy-bg:#1a2f26; --c-easy-bd:#3a7a5c; --c-easy-tx:#92dcba;
+  --c-med-bg:#2e2614; --c-med-bd:#8a6826; --c-med-tx:#ffc878;
+  --c-hard-bg:#2e1c1c; --c-hard-bd:#8a3c3c; --c-hard-tx:#ff9f97;
+  --c-info-bg:#222a3a; --c-info-bd:#465275; --c-info-tx:#b3c5f0;
+  --diag1:#27543f; --diag2:#2f3c58; --diag3:#433c2c;
+  --heat0:#283039; --heat1:#2d4d3e; --heat2:#427a5f; --heat3:#67a886; --heat4:#92dcba;
+  --pulse-good:#21463a; --pulse-bad:#412424;
+  --card-shadow:0 6px 22px rgba(0,0,0,0.28); --btn-shadow:0 10px 24px rgba(0,0,0,0.32); --pop-shadow:0 -8px 40px rgba(0,0,0,0.45);
+  --placeholder:#6a7480;
+}
+/* Mono — minimal greyscale */
+body[data-theme="mono"]{
+  --app-bg:#e6e6e3; --paper:#f4f4f2; --surface:#ffffff; --surface-soft:#ececea; --soft-active:#dededb;
+  --ink:#1b1b1a; --muted:#6b6b68; --line:#e2e2df; --on-accent:#ffffff;
+  --pine:#2c2c2a; --pine-strong:#000000; --pine-soft:#e6e6e3; --sage:#8a8a86; --amber:#8a6d1d; --clay:#a8493b; --blue:#41618a;
+  --good:#2f7d5b; --bad:#b5483a; --neutral:#6b6b68;
+  --c-easy-bg:#f0f3f0; --c-easy-bd:#c8d4c8; --c-easy-tx:#356049;
+  --c-med-bg:#f6f1e6; --c-med-bd:#d8c89c; --c-med-tx:#7a5d1a;
+  --c-hard-bg:#f7efed; --c-hard-bd:#dcbcb4; --c-hard-tx:#9a4233;
+  --c-info-bg:#eef1f6; --c-info-bd:#ccd6e6; --c-info-tx:#3f5d8a;
+  --diag1:#e6e6e3; --diag2:#eaecef; --diag3:#f1ece0;
+  --heat0:#ececea; --heat1:#cfcfca; --heat2:#a8a8a3; --heat3:#6b6b68; --heat4:#2c2c2a;
+  --pulse-good:#dcebe0; --pulse-bad:#f0dad6;
+  --card-shadow:0 6px 22px rgba(0,0,0,0.07); --btn-shadow:0 10px 24px rgba(0,0,0,0.14); --pop-shadow:0 -8px 40px rgba(0,0,0,0.16);
+  --placeholder:#a0a09c;
+}
+body{
+  background:var(--app-bg);padding:18px 0;color:var(--ink);
+  font-family:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+}
+.home-hdr-title,.s-title,.lvl-title,.cd-num,.q-text,.metric-v,.tip-title,.fb-title,.xp-val,.diag-val,.tier-name,.smart-home-title{font-family:'Outfit','Figtree',sans-serif}
+#phone{
+  background:var(--paper);
+  border:1px solid #d3ddd5;
+  border-radius:34px;
+  box-shadow:0 24px 80px rgba(31,48,40,0.18),0 1px 0 rgba(255,255,255,0.8) inset;
+}
+.status-bar{color:var(--ink);padding:15px 22px 5px}
+.dots-btn{color:var(--muted);letter-spacing:2px}
+.dots-btn:hover,.dots-btn:active{background:var(--surface-soft);color:var(--ink)}
+.page{padding:18px 18px;gap:13px}
+#tabbar{
+  background:rgba(255,255,255,0.88);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:0 8px 24px rgba(35,55,45,0.08);
+}
+.tab-btn{height:42px;border-radius:8px;color:var(--muted);font-weight:800}
+.tab-btn.on{background:var(--ink);color:var(--paper)}
+.home-hdr{padding:6px 0 8px}
+.home-hdr-title,.s-title,.lvl-title,.streak-val,.panel-title,.preset-name,.sc-head-t,.pt-title,.res-prompt,.tier-name{color:var(--ink)}
+.home-hdr-title{font-size:22px;font-weight:900}
+.home-hdr-stats,.help-txt,.body-txt,.sc-head-d,.preset-meta,.pt-meta,.res-time,.metric-l,.prog-txt,.stage-lbl{color:var(--muted)}
+.lvl-badge{background:var(--ink);color:var(--paper);border-radius:8px;padding:5px 10px}
+.eyebrow,.pat-tag,.xp-total,.xp-val,.xp-lbl,.section-lbl,.back-btn,.smart-home-title{color:var(--pine)}
+.panel,.sc-panel,.metric,.preset-item,.note-panel,.res-row,.pt-row{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:0 8px 28px rgba(32,48,40,0.05);
+}
+.panel,.sc-panel,.note-panel{padding:15px}
+.primary-btn,.quick-start{
+  background:var(--pine);
+  border-radius:8px;
+  box-shadow:0 10px 24px rgba(36,92,77,0.18);
+}
+.primary-btn span,.quick-start .qs-t{color:var(--on-accent)}
+.quick-start .qs-s{color:var(--on-accent);opacity:0.78}
+.sec-btn,.choice,.pat-choice,.chip,.key,.tip-btn,.icon-btn{
+  background:var(--surface-soft);
+  border:1px solid transparent;
+  border-radius:8px;
+  color:var(--ink);
+}
+.sec-btn span,.tip-btn span{color:var(--ink)}
+.choice.on,.pat-choice.on,.chip.on{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+.home-action{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:0 8px 28px rgba(32,48,40,0.05);
+}
+.home-action .ha-t{color:var(--ink)}
+.home-action .ha-s{color:var(--muted)}
+.tier-card{
+  border-radius:8px;
+  background:var(--surface);
+  box-shadow:0 8px 26px rgba(32,48,40,0.05);
+}
+.tier-card.easy{border-color:var(--c-easy-bd);background:var(--c-easy-bg)}
+.tier-card.medium{border-color:var(--c-med-bd);background:var(--c-med-bg)}
+.tier-card.hard{border-color:var(--c-hard-bd);background:var(--c-hard-bg)}
+.tier-card.easy .tier-name{color:var(--c-easy-tx)}
+.tier-card.medium .tier-name{color:var(--c-med-tx)}
+.tier-card.hard .tier-name{color:var(--c-hard-tx)}
+.tier-desc{color:var(--muted)}
+.smart-home-card{
+  background:var(--c-info-bg);
+  border:1px solid var(--c-info-bd);
+  border-radius:8px;
+  box-shadow:var(--card-shadow);
+}
+.smart-home-sub{color:var(--muted)}
+.smart-home-badge{color:var(--blue);font-size:18px}
+.q-text{color:var(--ink);font-size:34px}
+.ans-display{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:0 8px 28px rgba(32,48,40,0.07);
+}
+.ans-text{color:var(--ink)}
+.keypad{gap:7px}
+.key{height:54px;box-shadow:var(--card-shadow)}
+.key:active{background:var(--soft-active)}
+.key.primary{background:var(--pine);color:var(--on-accent)}
+.key.primary:active{background:var(--pine-strong)}
+.key.action{color:var(--muted)}
+#timer-bar,.tb-fill,.xp-fill{background:var(--pine)}
+.timer-track{background:var(--surface-soft)}
+.tip-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:none;
+}
+.tip-title{color:var(--ink)}
+.tip-body{color:var(--muted)}
+.diag-box:nth-child(1){background:var(--diag1)}
+.diag-box:nth-child(2){background:var(--diag2)}
+.diag-box:nth-child(3){background:var(--diag3)}
+.diag-lbl{color:var(--muted)}
+.diag-val{color:var(--ink)}
+.fb-card{border-radius:16px;box-shadow:var(--pop-shadow)}
+.fb-card.good{background:var(--pine)}
+.fb-card.bad{background:var(--clay)}
+.fb-title,.fb-detail{color:var(--on-accent)}
+.xp-banner{
+  background:var(--pine-soft);
+  border:1px solid #bad6c8;
+  border-radius:8px;
+}
+.metric-v,.pt-time{color:var(--ink)}
+.center-stage{color:var(--ink)}
+.cd-num{color:var(--ink)}
+.good{color:var(--pine)}
+.bad{color:var(--clay)}
+.neutral{color:var(--muted)}
+.res-meta,.badge-custom{color:var(--blue)}
+.text-input,.note-textarea{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:var(--ink);
+}
+.text-input::placeholder,.note-textarea::placeholder{color:var(--placeholder)}
+.xp-track{background:var(--surface-soft)}
+.diff-d1,.diff-d2{background:var(--c-easy-bg);border-color:var(--c-easy-bd);color:var(--c-easy-tx)}
+.diff-d3{background:var(--c-med-bg);border-color:var(--c-med-bd);color:var(--c-med-tx)}
+.diff-d4,.diff-d5{background:var(--c-hard-bg);border-color:var(--c-hard-bd);color:var(--c-hard-tx)}
+/* ═══ Softer radii (MindMath feel) ═══ */
+.panel,.sc-panel,.metric,.preset-item,.note-panel,.res-row,.pt-row,.home-action,.tier-card,.smart-home-card,.ans-display,.tip-card,.xp-banner{border-radius:18px}
+.primary-btn,.quick-start,.sec-btn,.choice,.pat-choice,.chip,.key,.tip-btn,.text-input,.note-textarea{border-radius:14px}
+.lvl-badge,.diff-badge,.icon-btn,.preset-badge{border-radius:12px}
+#phone{border-radius:38px}
+.card-shadow{box-shadow:var(--card-shadow)}
+.preset-badge.badge-easy{background:var(--c-easy-bg);color:var(--c-easy-tx)}
+.preset-badge.badge-medium{background:var(--c-med-bg);color:var(--c-med-tx)}
+.preset-badge.badge-hard{background:var(--c-hard-bg);color:var(--c-hard-tx)}
+.preset-badge.badge-custom{background:var(--c-info-bg);color:var(--c-info-tx)}
+.preset-note{color:var(--pine)}
+.dots-btn{display:flex;align-items:center;justify-content:center}
+
+/* ═══ Adaptive hero (home #1) ═══ */
+.adaptive-hero{width:100%;text-align:left;cursor:pointer;font-family:inherit;background:var(--c-info-bg);border:1px solid var(--c-info-bd);border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:var(--card-shadow)}
+.ah-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ah-eyebrow{font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--c-info-tx);text-transform:uppercase}
+.ah-title{font-size:21px;font-weight:800;color:var(--ink);font-family:'Outfit',sans-serif}
+.ah-sub{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4}
+.ah-play{flex-shrink:0;width:52px;height:52px;border-radius:16px;background:var(--pine);color:var(--on-accent);display:flex;align-items:center;justify-content:center;box-shadow:var(--btn-shadow)}
+.home-presets{display:flex;flex-direction:column;gap:8px}
+
+/* ═══ Round exit button ═══ */
+.round-exit{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;border:none;background:var(--surface-soft);color:var(--muted);cursor:pointer;font-family:inherit;flex-shrink:0}
+.round-exit:active{background:var(--soft-active)}
+
+/* ═══ Empty-answer nudge ═══ */
+.empty-hint{font-size:12px;font-weight:700;color:var(--clay);opacity:0;transition:opacity 0.2s;min-height:15px;text-align:center;margin-top:-4px}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.ans-display.shake{animation:shake 0.4s cubic-bezier(.36,.07,.19,.97)}
+
+/* ═══ Pulse feedback ═══ */
+#pulse-layer{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:transparent}
+#pulse-layer.good{animation:pulseGood 0.7s ease-out}
+#pulse-layer.bad{animation:pulseBad 0.7s ease-out}
+@keyframes pulseGood{0%,100%{opacity:0}40%{opacity:1;background:var(--pulse-good)}}
+@keyframes pulseBad{0%,100%{opacity:0}40%{opacity:1;background:var(--pulse-bad)}}
+
+/* ═══ Combo badge ═══ */
+.combo-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:12px;background:var(--pine);color:var(--on-accent);font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;animation:comboPop 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes comboPop{from{transform:scale(0.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ═══ 5-segment difficulty bar ═══ */
+.seg-diff{display:flex;align-items:center;gap:4px}
+.seg-cells{display:flex;gap:3px}
+.seg-cell{width:18px;height:5px;border-radius:3px;background:var(--surface-soft)}
+.seg-cell.on{background:var(--pine)}
+.seg-lbl{font-size:11px;font-weight:800;color:var(--muted);margin-left:3px;text-transform:uppercase;letter-spacing:0.04em}
+
+/* ═══ Activity heatmap ═══ */
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat-cell{aspect-ratio:1;border-radius:5px;background:var(--heat0)}
+.heat-legend{display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:10px}
+.heat-legend .hl-sq{width:11px;height:11px;border-radius:3px}
+.heat-legend span{font-size:10px;color:var(--muted);font-weight:600}
+
+/* ═══ Line chart ═══ */
+.linechart{width:100%;height:auto;display:block}
+.lc-grid{stroke:var(--line);stroke-width:1}
+.lc-line{fill:none;stroke:var(--pine);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.lc-area{fill:var(--pine-soft);opacity:0.5}
+.lc-dot{fill:var(--pine)}
+.lc-axis{fill:var(--muted);font-size:9px;font-family:'Figtree',sans-serif}
+
+/* ═══ Theme picker ═══ */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.theme-card{border:2px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;background:var(--surface);display:flex;flex-direction:column;gap:8px;font-family:inherit;align-items:stretch}
+.theme-card.on{border-color:var(--pine)}
+.theme-swatch{height:34px;border-radius:9px;display:flex;overflow:hidden;border:1px solid var(--line)}
+.theme-swatch i{flex:1;display:block}
+.theme-name{font-size:12px;font-weight:800;color:var(--ink);text-align:center}
+
+/* ═══ Icons ═══ */
+.ic{width:20px;height:20px;flex-shrink:0;display:inline-block;vertical-align:middle}
+.tab-btn .ic{width:22px;height:22px}
+.tab-ic-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab-lbl{font-size:10px;font-weight:700}
+
+/* ═══ Bottom sheet (tip drawer) ═══ */
+.sheet-backdrop{position:absolute;inset:0;z-index:60;background:rgba(20,30,24,0.34);display:flex;align-items:flex-end;animation:fadeIn 0.2s ease}
+.sheet{width:100%;max-height:80%;overflow-y:auto;background:var(--paper);border-radius:24px 24px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--pop-shadow);animation:sheetUp 0.34s cubic-bezier(0.34,1.4,0.64,1);scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet-handle{width:40px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+@media (max-width:430px){
+  body{padding:0;background:var(--paper)}
+  #phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .status-bar{padding-top:calc(15px + env(safe-area-inset-top))}
+  #tabbar{margin-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .round-page{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body data-theme="mint">
+<div id="phone">
+  <div id="pulse-layer"></div>
+  <div class="status-bar">
+    <span id="clock">9:41</span>
+    <button class="dots-btn" data-a="open-settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div id="main"></div>
+  <div id="tabbar" style="display:none"></div>
+  <div id="tip-sheet"></div>
+</div>
+<script>
+// ══════════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════════
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const isInt = n => Number.isInteger(n);
+const fmtNum = n => isInt(n) ? `${n}` : n.toFixed(2);
+const fmtMs = ms => ms <= 0 ? '—' : `${(ms / 1000).toFixed(1)}s`;
+const r2 = n => Math.round(n * 100) / 100;
+let _uid = 0;
+const uid = () => `t${Date.now()}-${++_uid}`;
+const uniq = arr => [...new Set(arr)];
+const fmtDateShort = ts => {
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, {month:'short', day:'numeric'}) + ' · ' +
+    d.toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit'});
+};
+
+// ══════════════════════════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════════════════════════
+const PATS_BY_CAT = {
+  'basic-arithmetic': ['addition-subtraction','signed-numbers','arithmetic-chain','complements'],
+  'mental-multiplication': ['general-multiplication','fixed-multiplier','double-and-halve','same-tens-sum10','multiply-by-11','multiply-by-15','multiply-by-25','multiply-by-125','multiply-by-5','multiply-by-9','near-round-anchor','near-100-product','squares-ending-5','square-near-anchor','difference-of-squares','scaling-zeros'],
+  'division': ['clean-division','divide-by-25','divide-by-125','divide-by-5'],
+  'percentages': ['percentage-of','reverse-percentage','sequential-percent','ratio-to-percent','percent-change','percentage-points','total-from-share'],
+  'fractions': ['fraction-to-percent','fraction-of-number'],
+  'roots': ['squares-ending-5','square-near-anchor','perfect-square-root','near-square-root'],
+  'growth': ['apply-growth','compound-growth','rule-of-72'],
+  'multistep': ['weighted-average','expected-value','chained-product'],
+  'tricks': ['fixed-multiplier','double-and-halve','same-tens-sum10','multiply-by-11','multiply-by-15','multiply-by-25','multiply-by-125','divide-by-25','divide-by-125','multiply-by-5','divide-by-5','multiply-by-9','near-round-anchor','near-100-product','squares-ending-5','square-near-anchor','difference-of-squares','rule-of-72'],
+};
+const DEFAULT_CATS = ['basic-arithmetic','mental-multiplication','division','percentages','fractions','roots','growth','multistep','tricks'];
+const DEFAULT_PATS = DEFAULT_CATS.flatMap(c => PATS_BY_CAT[c]);
+const TIMER_SECONDS_OPTIONS = [5,8,10,12,15,20,30];
+
+const BUILT_IN_PRESETS = [
+  {id:'bp-easy',name:'Easy',tier:'easy',difficulty:2,mode:'free-practice',questionCount:10,timerSeconds:10,setupMode:'simple',
+   selectedCats:['basic-arithmetic','mental-multiplication'],
+   selectedPats:PATS_BY_CAT['basic-arithmetic'].concat(PATS_BY_CAT['mental-multiplication']),builtin:true},
+  {id:'bp-medium',name:'Medium',tier:'medium',difficulty:3,mode:'free-practice',questionCount:10,timerSeconds:8,setupMode:'simple',
+   selectedCats:[...DEFAULT_CATS],selectedPats:[...DEFAULT_PATS],builtin:true},
+  {id:'bp-hard',name:'Hard',tier:'hard',difficulty:5,mode:'timed-drill',questionCount:15,timerSeconds:15,setupMode:'simple',
+   selectedCats:[...DEFAULT_CATS],selectedPats:[...DEFAULT_PATS],builtin:true},
+];
+const SMART_PRESET = {id:'bp-smart',name:'Smart',tier:'smart',difficulty:2,mode:'free-practice',questionCount:20,timerSeconds:10,
+  setupMode:'smart',selectedCats:[...DEFAULT_CATS],selectedPats:[...DEFAULT_PATS],builtin:true};
+
+const SCENARIO_GROUPS = [
+  { cat:'basic-arithmetic', title:'Basic arithmetic', desc:'Fast warm-up calculations.', items:[
+    {id:'addition-subtraction',label:'+ / −',active:true},
+    {id:'signed-numbers',label:'Signed numbers',active:true},
+    {id:'arithmetic-chain',label:'Chains',active:true},
+    {id:'complements',label:'Complements',active:true},
+  ]},
+  { cat:'mental-multiplication', title:'Multiplication', desc:'Mental multiplication, anchors, and shortcut recognition.', items:[
+    {id:'general-multiplication',label:'General ×',active:true},
+    {id:'fixed-multiplier',label:'Fixed multipliers',active:true},
+    {id:'double-and-halve',label:'Double & halve',active:true},
+    {id:'same-tens-sum10',label:'Same tens sum 10',active:true},
+    {id:'multiply-by-11',label:'× 11',active:true},
+    {id:'multiply-by-15',label:'x 15',active:true},
+    {id:'multiply-by-25',label:'× 25',active:true},
+    {id:'multiply-by-125',label:'x 125',active:true},
+    {id:'multiply-by-5',label:'× 5 / 50',active:true},
+    {id:'multiply-by-9',label:'× 9 / 99',active:true},
+    {id:'near-round-anchor',label:'Near round',active:true},
+    {id:'near-100-product',label:'Near 100',active:true},
+    {id:'squares-ending-5',label:'Squares ending 5',active:true},
+    {id:'square-near-anchor',label:'Square near anchor',active:true},
+    {id:'difference-of-squares',label:'Average rule',active:true},
+    {id:'scaling-zeros',label:'Zeros / scale',active:true},
+  ]},
+  { cat:'division', title:'Division', desc:'Clean quotients and ratio thinking.', items:[
+    {id:'clean-division',label:'Clean division',active:true},
+    {id:'divide-by-25',label:'÷ 25',active:true},
+    {id:'divide-by-125',label:'/ 125',active:true},
+    {id:'divide-by-5',label:'÷ 5 / 50',active:true},
+  ]},
+  { cat:'percentages', title:'Percentages', desc:'Percent drills for discounts, increases, and reverse calculations.', items:[
+    {id:'percentage-of',label:'% of',active:true},
+    {id:'reverse-percentage',label:'Reverse %',active:true},
+    {id:'sequential-percent',label:'Sequential %',active:true},
+    {id:'ratio-to-percent',label:'a / b → %',active:true},
+    {id:'percent-change',label:'% change',active:true},
+    {id:'percentage-points',label:'% points',active:true},
+    {id:'total-from-share',label:'Total from %',active:true},
+  ]},
+  { cat:'fractions', title:'Fractions', desc:'Fraction-percent conversions and approximation anchors.', items:[
+    {id:'fraction-to-percent',label:'Fraction to %',active:true},
+    {id:'fraction-of-number',label:'Fraction of #',active:true},
+  ]},
+  { cat:'roots', title:'Squares & roots', desc:'Square shortcuts, exact roots, then nearest-square estimation.', items:[
+    {id:'squares-ending-5',label:'Squares ending 5',active:true},
+    {id:'square-near-anchor',label:'Square near anchor',active:true},
+    {id:'perfect-square-root',label:'Perfect roots',active:true},
+    {id:'near-square-root',label:'Nearest root',active:true},
+  ]},
+  { cat:'growth', title:'Growth & rates', desc:'Growth over time, compounding, and doubling-time shortcuts.', items:[
+    {id:'apply-growth',label:'Apply growth',active:true},
+    {id:'compound-growth',label:'Compound',active:true},
+    {id:'rule-of-72',label:'Rule of 72',active:true},
+  ]},
+  { cat:'multistep', title:'Multi-step', desc:'Weighted blends, expected value, and chained products.', items:[
+    {id:'weighted-average',label:'Weighted avg',active:true},
+    {id:'expected-value',label:'Expected value',active:true},
+    {id:'chained-product',label:'a × b × c',active:true},
+  ]},
+  { cat:'tricks', title:'Tricks', desc:'Fast mental shortcuts that are worth practicing directly.', items:[
+    {id:'fixed-multiplier',label:'Fixed multipliers',active:true},
+    {id:'double-and-halve',label:'Double & halve',active:true},
+    {id:'same-tens-sum10',label:'Same tens sum 10',active:true},
+    {id:'multiply-by-11',label:'Ã— 11',active:true},
+    {id:'multiply-by-15',label:'x 15',active:true},
+    {id:'multiply-by-25',label:'Ã— 25',active:true},
+    {id:'multiply-by-125',label:'x 125',active:true},
+    {id:'divide-by-25',label:'Ã· 25',active:true},
+    {id:'divide-by-125',label:'/ 125',active:true},
+    {id:'multiply-by-5',label:'Ã— 5 / 50',active:true},
+    {id:'divide-by-5',label:'Ã· 5 / 50',active:true},
+    {id:'multiply-by-9',label:'Ã— 9 / 99',active:true},
+    {id:'near-round-anchor',label:'Near round',active:true},
+    {id:'near-100-product',label:'Near 100',active:true},
+    {id:'squares-ending-5',label:'n5Â²',active:true},
+    {id:'difference-of-squares',label:'Average rule',active:true},
+    {id:'rule-of-72',label:'Rule of 72',active:true},
+  ]},
+];
+
+const CAT_LABELS = {
+  'basic-arithmetic':'+ / −',
+  'mental-multiplication':'Multiplication',
+  'division':'Division',
+  'percentages':'Percentages',
+  'fractions':'Fractions',
+  'roots':'Roots',
+  'growth':'Growth & rates',
+  'multistep':'Multi-step',
+  'tricks':'Tricks',
+};
+const PAT_LABELS = {
+  'addition-subtraction':'+ / −',
+  'signed-numbers':'Signed',
+  'arithmetic-chain':'Chains',
+  'complements':'Complements',
+  'general-multiplication':'General ×',
+  'fixed-multiplier':'Fixed multipliers',
+  'double-and-halve':'Double & halve',
+  'same-tens-sum10':'Same tens sum 10',
+  'multiply-by-11':'× 11',
+  'multiply-by-15':'x 15',
+  'multiply-by-25':'× 25',
+  'multiply-by-125':'x 125',
+  'multiply-by-5':'× 5 / 50',
+  'multiply-by-9':'× 9 / 99',
+  'near-round-anchor':'× near round',
+  'near-100-product':'Near 100',
+  'squares-ending-5':'n5²',
+  'square-near-anchor':'Square near anchor',
+  'difference-of-squares':'Average rule',
+  'clean-division':'Clean ÷',
+  'divide-by-25':'÷ 25',
+  'divide-by-125':'/ 125',
+  'divide-by-5':'÷ 5 / 50',
+  'percentage-of':'% of',
+  'reverse-percentage':'Reverse %',
+  'sequential-percent':'Sequential %',
+  'fraction-to-percent':'Fraction %',
+  'fraction-of-number':'Fraction of #',
+  'perfect-square-root':'Perfect sqrt',
+  'near-square-root':'Nearest sqrt',
+  'ratio-to-percent':'a / b → %',
+  'percent-change':'% change',
+  'percentage-points':'% points',
+  'total-from-share':'Total from %',
+  'apply-growth':'Apply growth',
+  'compound-growth':'Compound',
+  'rule-of-72':'Rule of 72',
+  'weighted-average':'Weighted avg',
+  'expected-value':'Expected value',
+  'chained-product':'a × b × c',
+  'scaling-zeros':'Zeros / scale',
+};
+const DIFF_LABELS = ['','Level 1: tiny numbers and obvious patterns.','Level 2: friendly two-digit work.','Level 3: normal two-digit fluency.','Level 4: harder two-digit or light multi-step work.','Level 5: mental-safe challenge, strategy, and approximation.'];
+
+const PATTERN_MIN_DIFFICULTY = {
+  'fixed-multiplier': 2,
+  'double-and-halve': 2,
+  'same-tens-sum10': 3,
+  'multiply-by-15': 2,
+  'multiply-by-125': 3,
+  'divide-by-125': 3,
+  'near-100-product': 4,
+  'square-near-anchor': 3,
+  'near-square-root': 4,
+  'sequential-percent': 3,
+  'compound-growth': 3,
+  'rule-of-72': 3,
+  'weighted-average': 3,
+  'expected-value': 3,
+  'chained-product': 3,
+  'reverse-percentage': 2,
+  'ratio-to-percent': 2,
+  'percent-change': 2,
+  'percentage-points': 2,
+  'total-from-share': 2,
+};
+const minDifficultyForPattern = patId => PATTERN_MIN_DIFFICULTY[patId] || 1;
+const clampDifficulty = d => Math.min(5, Math.max(1, Number(d) || 1));
+const effectiveDifficulty = (patId, d) => Math.min(5, Math.max(minDifficultyForPattern(patId), clampDifficulty(d)));
+
+// ══════════════════════════════════════════════════════════════════
+// TASK GENERATORS
+// ══════════════════════════════════════════════════════════════════
+function genRange(d) {
+  return [[1,9],[10,99],[10,99],[100,999],[100,2500]][d-1];
+}
+
+function genAddSub(d) {
+  const add = rand(0,1)===1;
+  let a, b;
+  if (d===1) {
+    a = rand(1,9); b = rand(1,9);
+  } else if (d===2) {
+    if (rand(0,1)) { a = rand(10,89); b = rand(1,9); }
+    else { a = rand(10,80); b = pick([10,20,30,40,50,60,70,90-a].filter(x=>x>0)); }
+  } else if (d===3) {
+    a = rand(10,99); b = rand(10,99);
+  } else if (d===4) {
+    a = rand(100,999); b = rand(10,99);
+  } else {
+    a = rand(250,2500); b = rand(120,1800);
+  }
+  const big = Math.max(a,b), sml = Math.min(a,b);
+  const prompt = add ? `${a} + ${b}` : `${big} − ${sml}`;
+  const answer = add ? a+b : big-sml;
+  const ra = roundAdj(add ? b : sml);
+  return {id:uid(),patId:'addition-subtraction',catId:'basic-arithmetic',d,
+    prompt,answer,tol:0,
+    meta:{a,b,add,ra}};
+}
+
+function genSignedNumbers(d) {
+  const ranges = [[2,12],[12,49],[20,80],[25,150],[60,300]];
+  const [lo,hi] = ranges[d-1];
+  const terms = d>=4 ? 3 : 2;
+  const vals = Array.from({length:terms},()=>rand(lo,hi) * (rand(0,1)?1:-1));
+  if (!vals.some(v=>v<0)) vals[vals.length-1] *= -1;
+  if (vals.every(v=>v<0)) vals[0] = Math.abs(vals[0]);
+  const answer = vals.reduce((s,v)=>s+v,0);
+  const prompt = vals.map((v,i)=>i===0?`${v}`:`${v>=0?'+':'−'} ${Math.abs(v)}`).join(' ');
+  return {id:uid(),patId:'signed-numbers',catId:'basic-arithmetic',d,
+    prompt,answer,tol:0,meta:{vals}};
+}
+
+function genArithmeticChain(d) {
+  const cfg = [
+    {len:3,lo:1,hi:9},
+    {len:3,lo:5,hi:30},
+    {len:3,lo:10,hi:90},
+    {len:4,lo:20,hi:180},
+    {len:4,lo:80,hi:700},
+  ][d-1];
+  const vals = Array.from({length:cfg.len},()=>rand(cfg.lo,cfg.hi));
+  const signs = vals.map((_,i)=>i===0?1:(rand(0,1)?1:-1));
+  let running = vals[0];
+  for (let i=1;i<vals.length;i++) {
+    if (signs[i]<0 && running-vals[i]<0) signs[i]=1;
+    running += signs[i]*vals[i];
+  }
+  const prompt = vals.map((v,i)=>i===0?`${v}`:`${signs[i]>0?'+':'−'} ${v}`).join(' ');
+  return {id:uid(),patId:'arithmetic-chain',catId:'basic-arithmetic',d,
+    prompt,answer:running,tol:0,meta:{vals,signs}};
+}
+
+function genComplements(d) {
+  const anchors = [10,20,50,100,1000];
+  const anchor = anchors[d-1];
+  const a = rand(1,anchor-1), b = anchor-a;
+  const extraRanges = [[1,9],[5,30],[10,90],[20,250],[100,1200]];
+  const [lo,hi] = extraRanges[d-1];
+  const c = rand(lo,hi);
+  const order = pick([[a,b,c],[a,c,b],[c,a,b]]);
+  return {id:uid(),patId:'complements',catId:'basic-arithmetic',d,
+    prompt:`${order.join(' + ')}`,answer:anchor+c,tol:0,meta:{a,b,c,anchor,order}};
+}
+
+function genGeneralMul(d) {
+  let a, b;
+  if (d===1) {
+    a = rand(2,9); b = rand(2,9);
+  } else if (d===2) {
+    a = rand(2,9); b = pick([10,11,12,15,20,25,50]);
+  } else if (d===3) {
+    a = rand(2,9); b = rand(10,99);
+  } else if (d===4) {
+    const friendly = pick([11,12,13,14,15,25]);
+    if (rand(0,1)) { a = rand(12,99); b = friendly; }
+    else { a = friendly; b = rand(12,99); }
+  } else {
+    a = rand(12,89); b = rand(12,89);
+  }
+  return {id:uid(),patId:'general-multiplication',catId:'mental-multiplication',d,
+    prompt:`${a} × ${b}`,answer:a*b,tol:0,meta:{a,b}};
+}
+
+function genFixedMultiplier(d) {
+  d = effectiveDifficulty('fixed-multiplier', d);
+  const mults = [[12,19],[12,18,19,75],[12,18,19,75,101],[18,19,75,101,999],[75,101,999]][d-1];
+  const ranges = [[4,40],[8,80],[12,160],[25,400],[80,900]][d-1];
+  const m = pick(mults), n = rand(ranges[0], ranges[1]);
+  return {id:uid(),patId:'fixed-multiplier',catId:'mental-multiplication',d,
+    prompt:`${n} x ${m}`,answer:n*m,tol:0,meta:{n,m}};
+}
+
+function genDoubleHalve(d) {
+  d = effectiveDifficulty('double-and-halve', d);
+  const lefts = [[15,25,35],[15,25,35,45,75],[25,35,45,75,125],[35,45,75,125,175],[75,125,175,225]][d-1];
+  const rights = [[8,12,16,24],[12,16,24,32,48],[16,24,32,48,64,96],[24,32,48,64,96,128],[48,64,96,128,160,192]][d-1];
+  const a = pick(lefts), b = pick(rights);
+  return {id:uid(),patId:'double-and-halve',catId:'mental-multiplication',d,
+    prompt:`${a} x ${b}`,answer:a*b,tol:0,meta:{a,b,da:a*2,hb:b/2}};
+}
+
+function genSameTensSum10(d) {
+  d = effectiveDifficulty('same-tens-sum10', d);
+  const prefixRanges = [[1,3],[2,6],[3,9],[10,25],[20,80]];
+  const [lo,hi] = prefixRanges[d-1];
+  const prefix = rand(lo,hi);
+  const u = rand(1,9), v = 10-u;
+  const a = prefix*10+u, b = prefix*10+v;
+  const front = prefix*(prefix+1), back = u*v;
+  return {id:uid(),patId:'same-tens-sum10',catId:'mental-multiplication',d,
+    prompt:`${a} x ${b}`,answer:a*b,tol:0,meta:{a,b,prefix,u,v,front,back}};
+}
+
+function genMul11(d) {
+  const ranges = [[2,9],[12,98],[101,399],[400,999],[1000,4999]];
+  const [lo,hi] = ranges[d-1];
+  const n = rand(lo,hi);
+  return {id:uid(),patId:'multiply-by-11',catId:'mental-multiplication',d,
+    prompt:`${n} × 11`,answer:n*11,tol:0,meta:{n}};
+}
+
+function genMul15(d) {
+  d = effectiveDifficulty('multiply-by-15', d);
+  const ranges = [[2,9],[4,30],[12,99],[50,220],[120,600]];
+  const [lo,hi] = ranges[d-1];
+  const n = rand(lo,hi);
+  return {id:uid(),patId:'multiply-by-15',catId:'mental-multiplication',d,
+    prompt:`${n} x 15`,answer:n*15,tol:0,meta:{n,ten:n*10,five:n*5}};
+}
+
+function genMul25(d) {
+  const cfgs = [[1,6,4],[7,20,4],[22,40,4],[42,80,4],[82,160,4]];
+  const [lo,hi,step] = cfgs[d-1];
+  const n = rand(lo,hi)*step;
+  return {id:uid(),patId:'multiply-by-25',catId:'mental-multiplication',d,
+    prompt:`${n} × 25`,answer:n*25,tol:0,meta:{n,quarter:n/4}};
+}
+
+function genMul125(d) {
+  d = effectiveDifficulty('multiply-by-125', d);
+  const cfgs = [[1,8],[1,12],[2,30],[8,80],[20,180]];
+  const [lo,hi] = cfgs[d-1];
+  const n = rand(lo,hi)*8;
+  return {id:uid(),patId:'multiply-by-125',catId:'mental-multiplication',d,
+    prompt:`${n} x 125`,answer:n*125,tol:0,meta:{n,eighth:n/8}};
+}
+
+function genMul5(d) {
+  const use50 = d>=3 && rand(0,1)===1;
+  const m = use50 ? 50 : 5;
+  const ranges = [[2,18],[10,99],[10,120],[25,240],[40,400]];
+  const [lo,hi] = ranges[d-1];
+  const n = d===1 ? rand(Math.ceil(lo/2),Math.floor(hi/2))*2 : rand(lo,hi);
+  return {id:uid(),patId:'multiply-by-5',catId:'mental-multiplication',d,
+    prompt:`${n} × ${m}`,answer:n*m,tol:0,meta:{n,m,half:n/2}};
+}
+
+function genMul9(d) {
+  const use99 = d>=3 && rand(0,1)===1;
+  const m = use99 ? 99 : 9;
+  const r9 = [[2,9],[10,99],[10,160],[40,300],[40,500]];
+  const r99 = {3:[10,60],4:[20,150],5:[40,250]};
+  const [lo,hi] = use99 ? r99[d] : r9[d-1];
+  const n = rand(lo,hi);
+  const rm = m===9 ? 10 : 100;
+  const rp = n*rm;
+  return {id:uid(),patId:'multiply-by-9',catId:'mental-multiplication',d,
+    prompt:`${n} × ${m}`,answer:n*m,tol:0,meta:{n,m,rm,rp}};
+}
+
+function genNearRound(d) {
+  const ranges = [[2,9],[8,30],[12,80],[20,99],[20,120]];
+  const anchors = [[10],[10,20,30],[20,30,50,100],[30,50,70,100],[50,70,100]];
+  const offsets = [[-1,1],[-2,-1,1,2],[-3,-2,-1,1,2,3],[-5,-4,-3,-2,2,3,4,5],[-5,-4,-3,-2,2,3,4,5]];
+  const [lo,hi] = ranges[d-1];
+  const anchor = pick(anchors[d-1]), offset = pick(offsets[d-1]);
+  const n = rand(lo,hi), second = anchor+offset;
+  return {id:uid(),patId:'near-round-anchor',catId:'mental-multiplication',d,
+    prompt:`${n} × ${second}`,answer:n*second,tol:0,meta:{n,anchor,offset,second}};
+}
+
+function genSquareEnding5(d) {
+  const ranges = [[1,3],[2,6],[3,9],[10,19],[20,49]];
+  const [lo,hi] = ranges[d-1];
+  const lead = rand(lo,hi), n = lead*10+5;
+  return {id:uid(),patId:'squares-ending-5',catId:'mental-multiplication',d,
+    prompt:`${n}²`,answer:n*n,tol:0,meta:{n,lead,next:lead+1,prefix:lead*(lead+1)}};
+}
+
+function genSquareNearAnchor(d) {
+  d = effectiveDifficulty('square-near-anchor', d);
+  const anchors = [[10,20],[20,50],[50,100],[100,200],[100,500]][d-1];
+  const offsets = [[1,2],[1,3],[2,8],[3,15],[5,30]][d-1];
+  const anchor = pick(anchors), offAbs = rand(offsets[0], offsets[1]);
+  const offset = rand(0,1) ? offAbs : -offAbs;
+  const n = anchor + offset;
+  return {id:uid(),patId:'square-near-anchor',catId:'roots',d,
+    prompt:`${n}^2`,answer:n*n,tol:0,meta:{n,anchor,offset}};
+}
+
+function genDifferenceSquares(d) {
+  const anchors = [[10,20],[20,30],[30,50],[50,80],[60,100]][d-1];
+  const offsetRanges = [[1,2],[1,3],[2,5],[3,8],[4,12]][d-1];
+  const anchor = pick(anchors), offset = rand(offsetRanges[0],offsetRanges[1]);
+  const a = anchor-offset, b = anchor+offset;
+  return {id:uid(),patId:'difference-of-squares',catId:'mental-multiplication',d,
+    prompt:`${a} × ${b}`,answer:a*b,tol:0,meta:{a,b,anchor,offset}};
+}
+
+function genNear100Product(d) {
+  d = effectiveDifficulty('near-100-product', d);
+  const ranges = [[1,3],[1,5],[2,7],[2,12],[4,20]];
+  const [lo,hi] = ranges[d-1];
+  const o1 = rand(lo,hi), o2 = rand(lo,hi);
+  const a = 100-o1, b = 100-o2;
+  const left = 100-o1-o2;
+  const right = o1*o2;
+  return {id:uid(),patId:'near-100-product',catId:'mental-multiplication',d,
+    prompt:`${a} x ${b}`,answer:a*b,tol:0,meta:{a,b,o1,o2,left,right}};
+}
+
+function genCleanDiv(d) {
+  const divs = [[2,3,4,5],[2,3,4,5,6,8,10],[8,12,16,20,25],[12,16,24,25,32],[16,24,25,32,40,50]];
+  const qRanges = [[2,9],[5,20],[8,40],[15,80],[20,120]];
+  const [lo,hi] = qRanges[d-1];
+  const div = pick(divs[d-1]), q = rand(lo,hi);
+  const div2 = div*q;
+  return {id:uid(),patId:'clean-division',catId:'division',d,
+    prompt:`${div2} ÷ ${div}`,answer:q,tol:0,meta:{dividend:div2,divisor:div,quotient:q}};
+}
+
+function genDiv25(d) {
+  const qRanges = [[1,9],[4,20],[12,50],[20,100],[40,160]];
+  const [lo,hi] = qRanges[d-1];
+  const q = rand(lo,hi), dividend = q*25;
+  return {id:uid(),patId:'divide-by-25',catId:'division',d,
+    prompt:`${dividend} ÷ 25`,answer:q,tol:0,meta:{dividend,quotient:q,times4:dividend*4}};
+}
+
+function genDiv125(d) {
+  d = effectiveDifficulty('divide-by-125', d);
+  const qRanges = [[1,9],[2,20],[4,60],[12,120],[40,260]];
+  const [lo,hi] = qRanges[d-1];
+  const q = rand(lo,hi), dividend = q*125;
+  return {id:uid(),patId:'divide-by-125',catId:'division',d,
+    prompt:`${dividend} / 125`,answer:q,tol:0,meta:{dividend,quotient:q,times8:dividend*8}};
+}
+
+function genDiv5(d) {
+  const use50 = d>=3 && rand(0,1)===1;
+  const divisor = use50 ? 50 : 5;
+  const qRanges = [[1,9],[4,30],[8,70],[20,160],[40,320]];
+  const [lo,hi] = qRanges[d-1];
+  const q = rand(lo,hi), dividend = q*divisor;
+  return {id:uid(),patId:'divide-by-5',catId:'division',d,
+    prompt:`${dividend} ÷ ${divisor}`,answer:q,tol:0,meta:{dividend,divisor,quotient:q,scaled:divisor===5?dividend*2:dividend*2}};
+}
+
+function genPercOf(d) {
+  const percs = [[10,50,100],[5,20,25],[12.5,15,30,40],[7.5,17.5,22.5,35],[6,9,11,13,18,37]];
+  const pct = pick(percs[d-1]);
+  const baseRanges = [[2,20,1],[4,40,5],[8,80,10],[12,120,10],[20,220,10]];
+  const [lo,hi,step] = baseRanges[d-1];
+  const base = rand(lo,hi) * step;
+  const answer = r2(base*pct/100);
+  return {id:uid(),patId:'percentage-of',catId:'percentages',d,
+    prompt:`${pct}% of ${base}`,answer,tol:isInt(answer)?0:0.01,meta:{pct,base}};
+}
+
+function genRevPerc(d) {
+  d = effectiveDifficulty('reverse-percentage', d);
+  const cases = [
+    [[50,'increase',3,2,10,1,9],[50,'discount',1,2,10,1,9]],
+    [[25,'increase',5,4,20,2,12],[25,'discount',3,4,20,2,12],[10,'increase',11,10,50,2,10],[10,'discount',9,10,50,2,10]],
+    [[15,'increase',23,20,200,1,8],[30,'increase',13,10,100,3,16],[40,'discount',3,5,50,6,28],[20,'discount',4,5,50,6,28]],
+    [[25,'discount',3,4,40,8,45],[30,'increase',13,10,100,6,24],[40,'increase',7,5,50,8,34],[40,'discount',3,5,50,8,34]],
+    [[12.5,'increase',9,8,80,5,25],[12.5,'discount',7,8,80,5,25],[35,'increase',27,20,200,3,12],[35,'discount',13,20,200,3,12]],
+  ][d-1];
+  const [shift,dir,num,den,step,lo,hi] = pick(cases);
+  const original = rand(lo,hi)*step;
+  const final_ = r2(original*num/den);
+  return {id:uid(),patId:'reverse-percentage',catId:'percentages',d,
+    prompt:`After ${shift}% ${dir}, value is ${fmtNum(final_)}. Original?`,
+    answer:original,tol:0,meta:{shift,dir,original,final_,num,den}};
+}
+
+function genSequentialPercent(d) {
+  d = effectiveDifficulty('sequential-percent', d);
+  const changes = [
+    [[10,'increase'],[10,'discount'],[20,'increase'],[20,'discount']],
+    [[10,'increase'],[10,'discount'],[20,'increase'],[20,'discount'],[25,'increase'],[25,'discount']],
+    [[10,'increase'],[10,'discount'],[20,'increase'],[20,'discount'],[25,'increase'],[25,'discount']],
+    [[12.5,'increase'],[12.5,'discount'],[30,'discount'],[40,'increase']],
+    [[7.5,'increase'],[12.5,'discount'],[35,'increase'],[40,'discount']],
+  ][d-1];
+  const baseStep = [10,20,20,80,100][d-1];
+  const base = rand(2,20) * baseStep;
+  const [p1,dir1] = pick(changes), [p2,dir2] = pick(changes);
+  const f1 = dir1==='increase' ? 1+p1/100 : 1-p1/100;
+  const f2 = dir2==='increase' ? 1+p2/100 : 1-p2/100;
+  const after1 = r2(base*f1);
+  const answer = r2(after1*f2);
+  return {id:uid(),patId:'sequential-percent',catId:'percentages',d,
+    prompt:`${base} after ${p1}% ${dir1}, then ${p2}% ${dir2}`,
+    answer,tol:isInt(answer)?0:0.01,meta:{base,p1,dir1,p2,dir2,after1}};
+}
+
+function genFracPct(d) {
+  const dens = [[2,4,5,10],[3,4,5,8,10],[3,6,8,12],[6,8,12,16],[7,9,11,13]];
+  const den = pick(dens[d-1]), num = rand(1,den-1);
+  const answer = parseFloat(((num/den)*100).toFixed(2));
+  const tol = [3,6,7,9,11,12,13].includes(den) ? 0.02 : 0;
+  return {id:uid(),patId:'fraction-to-percent',catId:'fractions',d,
+    prompt:`${num}/${den} = ?%`,answer,tol,meta:{num,den}};
+}
+
+function genFractionOfNumber(d) {
+  const dens = [[2,4,5,10],[3,4,5,8],[3,6,8,12],[6,7,8,9,12],[7,9,11,12,16]][d-1];
+  const den = pick(dens), num = rand(1,den-1);
+  const unitRanges = [[2,12],[4,25],[6,50],[10,100],[20,180]][d-1];
+  const unit = rand(unitRanges[0],unitRanges[1]);
+  const base = unit*den;
+  return {id:uid(),patId:'fraction-of-number',catId:'fractions',d,
+    prompt:`${num}/${den} of ${base}`,answer:num*unit,tol:0,meta:{num,den,base,unit}};
+}
+
+// ─── Business-math families (pure-math form) ─────────────────────────
+
+// a out of b → % (margin, ROI, utilization, conversion, share)
+function genPerfectSquareRoot(d) {
+  const ranges = [[1,9],[10,20],[21,40],[41,80],[81,150]];
+  const [lo,hi] = ranges[d-1];
+  const root = rand(lo,hi);
+  const square = root*root;
+  return {id:uid(),patId:'perfect-square-root',catId:'roots',d,
+    prompt:`sqrt(${square})`,answer:root,tol:0,meta:{root,square}};
+}
+
+function genNearSquareRoot(d) {
+  d = effectiveDifficulty('near-square-root', d);
+  const ranges = [[5,12],[8,18],[10,25],[10,30],[25,70]];
+  const [lo,hi] = ranges[d-1];
+  const root = rand(lo,hi);
+  const maxOffset = Math.max(2, Math.floor(root/2));
+  let offset = rand(-maxOffset, maxOffset);
+  while (offset===0) offset = rand(-maxOffset, maxOffset);
+  const n = root*root + offset;
+  const answer = Math.round(Math.sqrt(n));
+  const low = Math.floor(Math.sqrt(n));
+  const high = low + 1;
+  return {id:uid(),patId:'near-square-root',catId:'roots',d,
+    prompt:`sqrt(${n}) nearest integer`,answer,tol:0,meta:{n,root,offset,low,high}};
+}
+
+function genRatioToPercent(d) {
+  d = effectiveDifficulty('ratio-to-percent', d);
+  const dens = [[2,4,5,10],[2,4,5,10],[4,5,8,10,20],[8,12,16,20,40],[7,9,12,16,25]][d-1];
+  const facs = [[1,2],[1,2],[2,3,4],[3,4,6],[4,6,8]][d-1];
+  const den = pick(dens), num = rand(1, den-1), f = pick(facs);
+  const a = num*f, b = den*f;
+  const answer = parseFloat((num/den*100).toFixed(2));
+  return {id:uid(),patId:'ratio-to-percent',catId:'percentages',d,
+    prompt:`${a} out of ${b} = ?%`,answer,tol:isInt(answer)?0:0.02,meta:{a,b,num,den}};
+}
+
+// old → new, what % change? (signed)
+function genPercentChange(d) {
+  d = effectiveDifficulty('percent-change', d);
+  const bases = [[20,40,60,80,100],[40,80,120,200],[60,150,240,400],[200,400,800],[500,1500,4000]][d-1];
+  const pcts = [[10,20,25,50,-10,-20,-50],[10,20,25,40,-10,-20,-25],[5,15,20,30,-15,-30,-40],[5,12,15,35,-12,-35],[8,18,45,-18,-45]][d-1];
+  const old = pick(bases);
+  let pct = pick(pcts), nw = old*(100+pct)/100, t=0;
+  while (!isInt(nw) && t<12) { pct = pick(pcts); nw = old*(100+pct)/100; t++; }
+  if (!isInt(nw)) { pct = 10; nw = old*110/100; }
+  return {id:uid(),patId:'percent-change',catId:'percentages',d,
+    prompt:`From ${old} to ${nw} — % change?`,answer:pct,tol:0,meta:{old,nw,pct}};
+}
+
+// rate A% → B%, change in percentage POINTS (signed) — teaches pp vs %
+function genPercentagePoints(d) {
+  d = effectiveDifficulty('percentage-points', d);
+  const [lo,hi] = [[5,40],[5,60],[3,80],[2,90],[1,95]][d-1];
+  let a = rand(lo,hi), b = rand(lo,hi);
+  while (a===b) b = rand(lo,hi);
+  return {id:uid(),patId:'percentage-points',catId:'percentages',d,
+    prompt:`From ${a}% to ${b}%: change in percentage points?`,answer:b-a,tol:0,meta:{a,b}};
+}
+
+// V is P% of what? → total from share (backsolve)
+function genTotalFromShare(d) {
+  d = effectiveDifficulty('total-from-share', d);
+  const pcts = [[10,20,25,50],[5,10,20,25,40],[5,15,25,40,75],[8,12,30,60],[6,15,35,80]][d-1];
+  const totals = [[200,400,800,1000],[400,1200,2000],[1500,4000,8000],[5000,12000],[20000,60000]][d-1];
+  const pct = pick(pcts), T = pick(totals), V = Math.round(T*pct/100);
+  return {id:uid(),patId:'total-from-share',catId:'percentages',d,
+    prompt:`${V} is ${pct}% of what?`,answer:T,tol:0,meta:{V,pct,T}};
+}
+
+// V grows/falls by P% → result (one-period growth)
+function genApplyGrowth(d) {
+  const bases = [[20,40,80,100],[60,120,200,400],[150,300,600],[400,900,2000],[800,2500,5000]][d-1];
+  const pcts = [[10,20,50,-10,-50],[10,20,25,-20,-25],[15,30,40,-15,-40],[5,12,35,-12],[8,18,45,-18]][d-1];
+  const V = pick(bases);
+  let pct = pick(pcts), res = V*(100+pct)/100, t=0;
+  while (!isInt(res) && t<12) { pct = pick(pcts); res = V*(100+pct)/100; t++; }
+  if (!isInt(res)) { pct = 10; res = V*110/100; }
+  return {id:uid(),patId:'apply-growth',catId:'growth',d,
+    prompt:`${V} ${pct>0?'grows':'falls'} ${Math.abs(pct)}% → ?`,answer:res,tol:0,meta:{V,pct,res}};
+}
+
+// V grows P%/yr for N yrs → compound
+function genCompoundGrowth(d) {
+  d = effectiveDifficulty('compound-growth', d);
+  const cfg = [
+    {V:[100,200],P:[10,20,50],N:[2]},
+    {V:[100,200,400],P:[10,20,50],N:[2,3]},
+    {V:[100,200,500],P:[10,20,100],N:[2,3]},
+    {V:[200,400,1000],P:[10,20,50],N:[3]},
+    {V:[100,500,1000],P:[10,20,100],N:[3,4]},
+  ][d-1];
+  const V = pick(cfg.V), P = pick(cfg.P), N = pick(cfg.N);
+  const res = parseFloat((V*Math.pow(1+P/100,N)).toFixed(2));
+  return {id:uid(),patId:'compound-growth',catId:'growth',d,
+    prompt:`${V} grows ${P}%/yr for ${N} yrs → ?`,answer:res,tol:isInt(res)?0:0.5,meta:{V,P,N,res}};
+}
+
+// Rule of 72: doubling time at P%
+function genRuleOf72(d) {
+  d = effectiveDifficulty('rule-of-72', d);
+  const rates = [[6,8,9,12],[4,6,8,9,12],[3,4,6,8,9,12],[2,3,4,6,8,9,12,18],[2,3,4,6,8,9,12,18,24,36]][d-1];
+  const r = pick(rates);
+  return {id:uid(),patId:'rule-of-72',catId:'growth',d,
+    prompt:`Years to double at ${r}% per year?`,answer:72/r,tol:0,meta:{r}};
+}
+
+// W% × A + (100−W)% × B → weighted average / blended rate
+function genWeightedAverage(d) {
+  d = effectiveDifficulty('weighted-average', d);
+  const ws = [[50],[30,50,70],[20,40,60,80],[20,30,70,80],[10,30,60,90]][d-1];
+  const span = [[10,40],[10,60],[10,100],[20,200],[20,500]][d-1];
+  const w = pick(ws);
+  const a = rand(span[0]/10, span[1]/10)*10, b = rand(span[0]/10, span[1]/10)*10;
+  const answer = (w*a + (100-w)*b)/100;
+  return {id:uid(),patId:'weighted-average',catId:'multistep',d,
+    prompt:`${w}% × ${a} + ${100-w}% × ${b} = ?`,answer,tol:isInt(answer)?0:0.5,meta:{w,a,b}};
+}
+
+// P% chance of A, else B → expected value
+function genExpectedValue(d) {
+  d = effectiveDifficulty('expected-value', d);
+  const probs = [[50],[20,50,80],[20,40,60,80],[10,30,70,90],[10,30,60,90]][d-1];
+  const span = [[0,40],[0,80],[0,150],[0,300],[0,600]][d-1];
+  const p = pick(probs);
+  const a = rand(span[0]/10, span[1]/10)*10, b = rand(span[0]/10, span[1]/10)*10;
+  const answer = (p*a + (100-p)*b)/100;
+  return {id:uid(),patId:'expected-value',catId:'multistep',d,
+    prompt:`${p}% chance of ${a}, else ${b}. Expected value?`,answer,tol:isInt(answer)?0:0.5,meta:{p,a,b}};
+}
+
+// a × b × c → chained product (penetration × frequency × price)
+function genChainedProduct(d) {
+  d = effectiveDifficulty('chained-product', d);
+  const cfg = [[[2,9],[2,9],[2,5]],[[3,12],[2,12],[2,8]],[[5,20],[3,15],[2,10]],[[10,40],[5,20],[3,12]],[[20,80],[10,40],[4,15]]][d-1];
+  const a = rand(cfg[0][0],cfg[0][1]), b = rand(cfg[1][0],cfg[1][1]), c = rand(cfg[2][0],cfg[2][1]);
+  return {id:uid(),patId:'chained-product',catId:'multistep',d,
+    prompt:`${a} × ${b} × ${c}`,answer:a*b*c,tol:0,meta:{a,b,c}};
+}
+
+// big × big with trailing zeros → decimal placement / zero tracking
+function genScalingZeros(d) {
+  const cfg = [{pa:1,pb:1},{pa:2,pb:1},{pa:2,pb:2},{pa:3,pb:2},{pa:3,pb:3}][d-1];
+  const aBase = rand(2,9), bBase = rand(2,9);
+  const a = aBase*Math.pow(10,cfg.pa), b = bBase*Math.pow(10,cfg.pb);
+  return {id:uid(),patId:'scaling-zeros',catId:'mental-multiplication',d,
+    prompt:`${a.toLocaleString()} × ${b.toLocaleString()}`,answer:a*b,tol:0,meta:{a,b,aBase,bBase,pa:cfg.pa,pb:cfg.pb}};
+}
+
+const GENERATORS = {
+  'addition-subtraction':genAddSub,
+  'ratio-to-percent':genRatioToPercent,
+  'percent-change':genPercentChange,
+  'percentage-points':genPercentagePoints,
+  'total-from-share':genTotalFromShare,
+  'apply-growth':genApplyGrowth,
+  'compound-growth':genCompoundGrowth,
+  'rule-of-72':genRuleOf72,
+  'weighted-average':genWeightedAverage,
+  'expected-value':genExpectedValue,
+  'chained-product':genChainedProduct,
+  'scaling-zeros':genScalingZeros,
+  'signed-numbers':genSignedNumbers,
+  'arithmetic-chain':genArithmeticChain,
+  'complements':genComplements,
+  'general-multiplication':genGeneralMul,
+  'fixed-multiplier':genFixedMultiplier,
+  'double-and-halve':genDoubleHalve,
+  'same-tens-sum10':genSameTensSum10,
+  'multiply-by-11':genMul11,
+  'multiply-by-15':genMul15,
+  'multiply-by-25':genMul25,
+  'multiply-by-125':genMul125,
+  'multiply-by-5':genMul5,
+  'multiply-by-9':genMul9,
+  'near-round-anchor':genNearRound,
+  'near-100-product':genNear100Product,
+  'squares-ending-5':genSquareEnding5,
+  'square-near-anchor':genSquareNearAnchor,
+  'difference-of-squares':genDifferenceSquares,
+  'clean-division':genCleanDiv,
+  'divide-by-25':genDiv25,
+  'divide-by-125':genDiv125,
+  'divide-by-5':genDiv5,
+  'percentage-of':genPercOf,
+  'reverse-percentage':genRevPerc,
+  'sequential-percent':genSequentialPercent,
+  'fraction-to-percent':genFracPct,
+  'fraction-of-number':genFractionOfNumber,
+  'perfect-square-root':genPerfectSquareRoot,
+  'near-square-root':genNearSquareRoot,
+};
+const ALL_PATS = () => Object.keys(GENERATORS);
+const cleanPats = pats => {
+  const valid = new Set(ALL_PATS());
+  const next = uniq((Array.isArray(pats)?pats:[]).filter(p => valid.has(p)));
+  return next.length ? next : [...DEFAULT_PATS];
+};
+const cleanCats = cats => {
+  const valid = new Set(Object.keys(PATS_BY_CAT));
+  const next = uniq((Array.isArray(cats)?cats:[]).filter(c => valid.has(c)));
+  return next.length ? next : [...DEFAULT_CATS];
+};
+
+function genTask(pats, diff) {
+  const playable = pats.filter(p => GENERATORS[p]);
+  const patId = pick(playable.length ? playable : DEFAULT_PATS);
+  return GENERATORS[patId](effectiveDifficulty(patId, diff));
+}
+
+// ══════════════════════════════════════════════════════════════════
+// EVALUATOR
+// ══════════════════════════════════════════════════════════════════
+function parseNum(s) {
+  if (!s || s==='-') return null;
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+
+function evaluate(task, userVal, ms) {
+  if (userVal===null) return {isCorrect:false,score:0};
+  const err = Math.abs(userVal - task.answer);
+  const isCorrect = err <= (task.tol || 0) + 1e-9;
+  const score = isCorrect ? Math.max(3, 10 - Math.floor(ms/3000)) : 0;
+  return {isCorrect,score};
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TIP BUILDER
+// ══════════════════════════════════════════════════════════════════
+function roundAdj(v) {
+  const next = Math.ceil(v/10)*10, mv = next-v;
+  if (mv>0 && mv<=5) return {move:mv,rounded:next};
+  const prev = Math.floor(v/10)*10;
+  return {move:v-prev,rounded:prev};
+}
+
+function buildTip(task) {
+  const m = task.meta;
+  switch(task.patId) {
+    case 'addition-subtraction': {
+      const a=m.a, b=m.b, ra=m.ra;
+      if (m.add) {
+        const roundedUp = ra.rounded > b;
+        const newA = roundedUp ? a - ra.move : a + ra.move;
+        if (ra.move <= 3) {
+          const balance = roundedUp
+            ? `You added ${ra.move} to ${b}, so remove ${ra.move} from ${a}.`
+            : `You removed ${ra.move} from ${b}, so add ${ra.move} to ${a}.`;
+          return {title:'Round & compensate',
+            body:`Make one number round, then balance the other number so the total stays the same. ${balance} Now add the easier pair.`,
+            steps:[{l:`${b}→${ra.rounded}`,v:roundedUp?`+${ra.move}`:`−${ra.move}`},{l:`${a}→${newA}`,v:roundedUp?`−${ra.move}`:`+${ra.move}`},{l:'Answer',v:`${task.answer}`}]};
+        } else {
+          const step1=a+ra.rounded, bRem=b-ra.rounded;
+          return {title:'Add in two steps',
+            body:`Split the second number into a round chunk and a small leftover. Add the round chunk first because it is easier to hold, then adjust by the leftover.`,
+            steps:[{l:`+${ra.rounded}`,v:`${step1}`},{l:`${bRem>=0?'+':'−'}${Math.abs(bRem)}`,v:`${step1+bRem}`},{l:'Answer',v:`${task.answer}`}]};
+        }
+      } else {
+        const sml=Math.min(a,b), big=Math.max(a,b);
+        const roundedUp=ra.rounded > sml;
+        const step1=big-ra.rounded, correction=roundedUp?ra.move:-ra.move;
+        return {title:'Round & compensate',
+          body:`Round the number you subtract, then fix the difference. ${roundedUp?`You subtracted ${ra.move} too much, so add ${ra.move} back.`:`You subtracted ${ra.move} too little, so subtract ${ra.move} more.`}`,
+          steps:[{l:`−${ra.rounded}`,v:`${step1}`},{l:`${correction>0?'+':'−'}${Math.abs(correction)}`,v:`${step1+correction}`},{l:'Answer',v:`${task.answer}`}]};
+      }
+    }
+    case 'signed-numbers': {
+      const positives=m.vals.filter(v=>v>0).reduce((s,v)=>s+v,0);
+      const negatives=m.vals.filter(v=>v<0).reduce((s,v)=>s+Math.abs(v),0);
+      return {title:'Group signs',
+        body:`Negative numbers pull the total down. Add all positives first, add the size of all negatives, then subtract the negative total from the positive total.`,
+        steps:[{l:'Positives',v:`${positives}`},{l:'Negatives',v:`${negatives}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'arithmetic-chain': {
+      let running=m.vals[0];
+      const first = `${running}`;
+      const second = m.vals.slice(1).map((v,i)=>`${m.signs[i+1]>0?'+':'−'}${v}`).join(' ');
+      return {title:'Run one total',
+        body:'Read left to right. Keep only one number in your head: the current total. Update it after each plus or minus term.',
+        steps:[{l:'Start',v:first},{l:'Then',v:second},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'complements':
+      return {title:'Find the complement pair',
+        body:`Look for two numbers that make a clean anchor like 10, 50, 100, or 1000. Here ${m.a} and ${m.b} complete ${m.anchor}. Then add the leftover number.`,
+        steps:[{l:`${m.a}+${m.b}`,v:`${m.anchor}`},{l:`+${m.c}`,v:`${m.anchor+m.c}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'general-multiplication': {
+      const a=m.a, b=m.b;
+      const tens=Math.floor(b/10)*10, ones=b%10;
+      if (a<10 && b>=10 && ones>0) {
+        return {title:'Split the two-digit number',
+          body:`Break the two-digit number into tens and ones. Multiply each part separately. This avoids trying to multiply the whole number at once.`,
+          steps:[{l:`${a}×${tens}`,v:`${a*tens}`},{l:`${a}×${ones}`,v:`${a*ones}`},{l:'Answer',v:`${task.answer}`}]} ;
+      }
+      const anchor = Math.round(b/10)*10;
+      const off = b-anchor;
+      if (Math.abs(off)>0 && Math.abs(off)<=5) {
+        const sign=off>0?'+':'−';
+        return {title:'Anchor then adjust',
+          body:`Use the nearby round number first. Then correct for the small difference between ${b} and ${anchor}. Each step of difference is one extra group of ${a}.`,
+          steps:[{l:`${a}×${anchor}`,v:`${a*anchor}`},{l:`${sign}${Math.abs(off)} groups`,v:`${sign}${Math.abs(off*a)}`},{l:'Answer',v:`${task.answer}`}]} ;
+      }
+      return {title:'Split by place value',
+        body:`Use place value. Split one factor into tens and ones, multiply each part, then add the two partial products.`,
+        steps:[{l:`${a}×${Math.floor(b/10)*10}`,v:`${a*Math.floor(b/10)*10}`},{l:`${a}×${b%10}`,v:`${a*(b%10)}`},{l:'Answer',v:`${task.answer}`}]} ;
+    }
+    case 'fixed-multiplier': {
+      const n=m.n, k=m.m;
+      const info = {
+        12:{t:'12 = 10 + 2',steps:[['x10',n*10],['x2',n*2]]},
+        18:{t:'18 = 20 - 2',steps:[['x20',n*20],['-x2',-(n*2)]]},
+        19:{t:'19 = 20 - 1',steps:[['x20',n*20],['-x1',-n]]},
+        75:{t:'75 = 3/4 of 100',steps:[['x100',n*100],['3/4',n*75]]},
+        101:{t:'101 = 100 + 1',steps:[['x100',n*100],['+x1',n]]},
+        999:{t:'999 = 1000 - 1',steps:[['x1000',n*1000],['-x1',-n]]},
+      }[k];
+      return {title:info.t,body:`Use the nearest easy multiplier, then adjust. This is faster than treating ${k} as an ordinary multiplier.`,
+        steps:[{l:info.steps[0][0],v:`${info.steps[0][1]}`},{l:info.steps[1][0],v:`${info.steps[1][1]}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'double-and-halve':
+      return {title:'Double one, halve the other',
+        body:`The product stays the same if one factor doubles while the other halves. Use it to create a friendlier pair.`,
+        steps:[{l:`${m.a} -> ${m.da}`,v:'double'},{l:`${m.b} -> ${m.hb}`,v:'halve'},{l:`${m.da} x ${m.hb}`,v:`${task.answer}`}]};
+    case 'same-tens-sum10':
+      return {title:'Same tens, units sum to 10',
+        body:`When the front part is the same and the last digits add to 10, multiply the front part by the next front part, then append the unit product.`,
+        steps:[{l:`${m.prefix} x ${m.prefix+1}`,v:`${m.front}`},{l:`${m.u} x ${m.v}`,v:`${String(m.back).padStart(2,'0')}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'multiply-by-11': {
+      const n=m.n;
+      if (n<100) {
+        const t=Math.floor(n/10),o=n%10,mid=t+o;
+        if (mid<10) {
+          return {title:'× 11: digit sum in the middle',
+            body:`For a two-digit number times 11, keep the first digit and last digit. Add those two digits and place the sum in the middle.`,
+            steps:[{l:'Left (tens)',v:`${t}`},{l:`${t}+${o} → mid`,v:`${mid}`},{l:'Right (units)',v:`${o}`}]};
+        } else {
+          const d=mid%10,newL=t+1;
+          return {title:'× 11: digit sum ≥ 10 — carry',
+            body:`The digit sum is ${mid}, which has two digits. Put only ${d} in the middle and carry 1 into the left digit.`,
+            steps:[{l:`${t}+${o}=${mid}`,v:`carry 1`},{l:`Left ${t}+1`,v:`${newL}`},{l:`[${newL}][${d}][${o}]`,v:`${task.answer}`}]};
+        }
+      }
+      return {title:'× 11 = × 10 + × 1',
+        body:`Think of 11 as 10 + 1. First multiply by 10, then add one more copy of the original number.`,
+        steps:[{l:`${n}×10`,v:`${n*10}`},{l:`+${n}`,v:`${n*10+n}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'multiply-by-15':
+      return {title:'15 = 10 + 5',
+        body:`Multiply by 10 first, then add half of that amount. This keeps the calculation in two clean chunks.`,
+        steps:[{l:'x 10',v:`${m.ten}`},{l:'+ x 5',v:`${m.five}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'multiply-by-25':
+      return {title:'25 = 100 ÷ 4',
+        body:`Multiplying by 25 is the same as multiplying by 100 and dividing by 4. It is usually easier to divide by 4 first, then scale by 100.`,
+        steps:[{l:'÷ 4',v:`${m.quarter}`},{l:'× 100',v:`${m.quarter*100}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'multiply-by-125':
+      return {title:'125 = 1000 / 8',
+        body:`Since 125 is one eighth of 1000, divide the number by 8 first, then multiply by 1000.`,
+        steps:[{l:'/ 8',v:`${m.eighth}`},{l:'x 1000',v:`${m.eighth*1000}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'multiply-by-5': {
+      const sc = m.m===50?100:10;
+      return {title:`${m.m} = ${sc} ÷ 2`,body:`Instead of multiplying by ${m.m} directly, halve the number first. Then scale by ${sc}. Halving is usually faster than multiplying by 5 or 50.`,steps:[{l:'÷ 2',v:`${m.half}`},{l:`× ${sc}`,v:`${m.half*sc}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'multiply-by-9':
+      return {title:`${m.m} = ${m.rm} − 1`,body:`Multiply by the nearby round number first. Since ${m.m} is one less than ${m.rm}, subtract one copy of ${m.n}.`,steps:[{l:`× ${m.rm}`,v:`${m.rp}`},{l:`− ${m.n}`,v:`${m.rp-m.n}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'near-round-anchor': {
+      const sign = m.offset>0?'+':'−';
+      return {title:'Anchor on nearest round',body:`Start with the round factor ${m.anchor}. The real factor is ${m.second}, which is ${Math.abs(m.offset)} away. Adjust by that many groups of ${m.n}.`,steps:[{l:'Anchor',v:`${m.n*m.anchor}`},{l:`${sign}${Math.abs(m.offset)} groups`,v:`${sign}${Math.abs(m.offset*m.n)}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'near-100-product':
+      return {title:'Near 100 product',
+        body:`Both numbers are just below 100. Subtract the two gaps from 100 for the front part, then multiply the gaps for the last two digits.`,
+        steps:[{l:`100-${m.o1}-${m.o2}`,v:`${m.left}`},{l:`${m.o1} x ${m.o2}`,v:`${String(m.right).padStart(2,'0')}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'squares-ending-5':
+      return {title:'n5² shortcut',
+        body:`Any number ending in 5 has a square ending in 25. For the front part, multiply the leading number by the next number.`,
+        steps:[{l:`${m.lead}×${m.next}`,v:`${m.prefix}`},{l:'Append',v:'25'},{l:'Answer',v:`${task.answer}`}]};
+    case 'square-near-anchor': {
+      const sign = m.offset>0 ? '+' : '-';
+      return {title:'Square from a nearby anchor',
+        body:`Use (anchor ${sign} gap)^2. Start with the anchor square, adjust by 2 x anchor x gap, then add the small gap square.`,
+        steps:[{l:`${m.anchor}^2`,v:`${m.anchor*m.anchor}`},{l:`${sign} 2 x ${m.anchor} x ${Math.abs(m.offset)}`,v:`${2*m.anchor*m.offset}`},{l:`+ ${Math.abs(m.offset)}^2`,v:`${m.offset*m.offset}`}]};
+    }
+    case 'difference-of-squares':
+      return {title:'Symmetric pair',
+        body:`These numbers sit evenly around ${m.anchor}: one below and one above. Multiply the center by itself, then subtract the small square from the distance.`,
+        steps:[{l:`${m.anchor}²`,v:`${m.anchor*m.anchor}`},{l:`−${m.offset}²`,v:`−${m.offset*m.offset}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'clean-division': {
+      const d=m.divisor;
+      const tricks = {5:{t:'/5: double then /10',r:`${m.dividend}×2/${10}`,men:`${m.dividend*2}/10`},10:{t:'/10: shift decimal',r:`${m.dividend}/10`,men:'shift ←'},20:{t:'/20: halve then /10',r:`${m.dividend}/2/10`,men:`${m.dividend/2}/10`},25:{t:'/25: ×4 then /100',r:`${m.dividend}×4/100`,men:`${m.dividend*4}/100`},50:{t:'/50: double then /100',r:`${m.dividend}×2/100`,men:`${m.dividend*2}/100`}};
+      const tinfo = tricks[d] || {t:`/${d}: use factors`,r:`${m.dividend}/${d}`,men:`${d} × ?`};
+      return {title:tinfo.t,body:`Avoid long division. Rewrite the divisor ${d} as an easier mental operation, or ask: "${d} times what equals ${m.dividend}?"`,steps:[{l:'Rewrite',v:tinfo.r},{l:'Mental',v:tinfo.men},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'divide-by-25':
+      return {title:'/25 = ×4 then /100',body:`Dividing by 25 is like undoing multiplication by 25. Multiply by 4 first, then divide by 100.`,steps:[{l:'× 4',v:`${m.times4}`},{l:'÷ 100',v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'divide-by-125':
+      return {title:'/125 = x8 then /1000',
+        body:`Dividing by 125 is the reverse of multiplying by 125. Multiply by 8 first, then divide by 1000.`,
+        steps:[{l:'x 8',v:`${m.times8}`},{l:'/ 1000',v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'divide-by-5': {
+      const scale = m.divisor===5 ? 10 : 100;
+      return {title:`/${m.divisor}: double then /${scale}`,
+        body:`This is the reverse of the multiply-by-5 trick. Doubling first often makes the division feel cleaner, then you move the decimal by dividing by ${scale}.`,
+        steps:[{l:'× 2',v:`${m.dividend*2}`},{l:`÷ ${scale}`,v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'percentage-of': {
+      const pct=m.pct,base=m.base;
+      const pmap = {5:{t:'5% = half of 10%',b:`Find 10% first by moving one decimal place. Then halve that number to get 5%.`,s1:'10%',v1:`${base/10}`,s2:'Half',v2:`${base/20}`},10:{t:'10%: shift decimal',b:`10% means one tenth. Move the decimal in ${base} one place left.`,s1:'Base',v1:`${base}`,s2:'10%',v2:`${base/10}`},12.5:{t:'12.5% = 1/8',b:`12.5% is the same as one eighth. Divide the base by 8.`,s1:'Base',v1:`${base}`,s2:'÷8',v2:`${base/8}`},15:{t:'15% = 10% + 5%',b:'Break 15% into two easy pieces: 10% plus 5%. Find 10%, halve it for 5%, then add them.',s1:'10%',v1:`${base/10}`,s2:'+5%',v2:`${base/20}`},20:{t:'20% = 1/5',b:`20% is one fifth. Divide the base by 5.`,s1:'Base',v1:`${base}`,s2:'÷5',v2:`${base/5}`},25:{t:'25% = 1/4',b:`25% is one quarter. Divide the base by 4.`,s1:'Base',v1:`${base}`,s2:'÷4',v2:`${base/4}`},30:{t:'30% = 3×10%',b:'Find 10% first, then triple it.',s1:'10%',v1:`${base/10}`,s2:'×3',v2:`${base/10*3}`},40:{t:'40% = 4×10%',b:'Find 10% first, then multiply by 4.',s1:'10%',v1:`${base/10}`,s2:'×4',v2:`${base/10*4}`},50:{t:'50% = half',b:`50% means half. Divide the base by 2.`,s1:'Base',v1:`${base}`,s2:'÷2',v2:`${base/2}`}};
+      const info = pmap[pct] || {t:'Break into blocks',b:`Break ${pct}% into pieces you know, such as 10%, 5%, and 1%. Add the pieces together.`,s1:'10%',v1:`${base/10}`,s2:`${pct}%`,v2:'blocks'};
+      return {title:info.t,body:info.b,steps:[{l:info.s1,v:info.v1},{l:info.s2,v:info.v2},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'reverse-percentage': {
+      const {shift,dir,num,den,final_,original}=m;
+      const isDiscount=dir==='discount';
+      const pctOfOrig=Math.round(num/den*100);
+      const step1=Math.round(final_/num);
+      const correctExtra=isDiscount
+        ? Math.round((den/num-1)*100)
+        : Math.round((1-num/den)*100);
+      const mistakeNote=isDiscount
+        ? `Don't add ${shift}% back — that's too little (only ${100+shift}%). Add ${correctExtra}% instead.`
+        : `Don't subtract ${shift}% — that removes too much. Subtract ${correctExtra}% instead.`;
+      return {title:`÷${num} then ×${den}`,
+        body:`Work backward from the final value. After this ${isDiscount?'discount':'increase'}, the final value is ${num}/${den} of the original (${pctOfOrig}%). To undo that, divide by ${num}, then multiply by ${den}. ${mistakeNote}`,
+        steps:[{l:`÷${num}`,v:`${step1}`},{l:`×${den}`,v:`${step1*den}`},{l:'Answer',v:`${original}`}]};
+    }
+    case 'sequential-percent': {
+      const sign1=m.dir1==='increase'?'+':'−';
+      const sign2=m.dir2==='increase'?'+':'−';
+      return {title:'Percent changes compound',
+        body:`Apply the first change to the starting value. Then use that new value as the base for the second change. Do not add the percentages together.`,
+        steps:[{l:`${sign1}${m.p1}%`,v:`${m.after1}`},{l:`${sign2}${m.p2}%`,v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    }
+    case 'fraction-to-percent': {
+      const anchors={2:'50',3:'33.3',4:'25',5:'20',6:'16.7',7:'14.3',8:'12.5',9:'11.1',10:'10',11:'9.1',12:'8.33',16:'6.25'};
+      const unit = anchors[m.den] || (100/m.den).toFixed(1);
+      return {title:'Convert one part, then scale',body:`First find the percent for one part: 1/${m.den} = ${unit}%. Then multiply that anchor by the numerator ${m.num}.`,steps:[{l:`1/${m.den}`,v:`${unit}%`},{l:`×${m.num}`,v:''},{l:'Answer',v:`${task.answer}%`}]};
+    }
+    case 'fraction-of-number':
+      return {title:'Divide first, then multiply',
+        body:`The denominator tells you how many equal parts to split into. Find one part first, then take ${m.num} of those parts.`,
+        steps:[{l:`÷ ${m.den}`,v:`${m.unit}`},{l:`× ${m.num}`,v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'ratio-to-percent': {
+      const per1 = r2(100/m.b);
+      return {title:'Part ÷ whole, then × 100',
+        body:`A percent is just the part over the whole, scaled to 100. Divide ${m.a} by ${m.b}, then × 100. Spot the simple fraction: ${m.a}/${m.b} = ${m.num}/${m.den}.`,
+        steps:[{l:`${m.a} ÷ ${m.b}`,v:`${r2(m.a/m.b)}`},{l:'× 100',v:`${task.answer}%`},{l:'As fraction',v:`${m.num}/${m.den}`}]};
+    }
+    case 'percent-change': {
+      const diff = m.nw - m.old, sign = diff>0?'+':'−';
+      return {title:'Change ÷ original × 100',
+        body:`% change = (new − old) ÷ old × 100. Difference is ${sign}${Math.abs(diff)} on a base of ${m.old}. Note: always divide by the OLD value, not the new one.`,
+        steps:[{l:'New − old',v:`${sign}${Math.abs(diff)}`},{l:`÷ ${m.old}`,v:`${r2(diff/m.old)}`},{l:'× 100',v:`${m.pct>0?'+':''}${m.pct}%`}]};
+    }
+    case 'percentage-points': {
+      const diff = m.b - m.a, sign = diff>0?'+':'−';
+      return {title:'Just subtract the rates',
+        body:`Percentage POINTS = simple difference of the two rates: ${m.b} − ${m.a} = ${sign}${Math.abs(diff)} pp. This is NOT percent change — going ${m.a}% → ${m.b}% is ${sign}${Math.abs(diff)} points, but a ${r2(Math.abs(diff)/m.a*100)}% relative change.`,
+        steps:[{l:'From',v:`${m.a}%`},{l:'To',v:`${m.b}%`},{l:'Points',v:`${sign}${Math.abs(diff)}`}]};
+    }
+    case 'total-from-share': {
+      const mult = r2(100/m.pct);
+      return {title:'Divide by the share',
+        body:`If ${m.V} is ${m.pct}%, the whole is ${m.V} ÷ ${m.pct}% = ${m.V} × ${mult}. Shortcut: 10%→×10, 20%→×5, 25%→×4, 50%→×2.`,
+        steps:[{l:'Known',v:`${m.V}`},{l:`÷ ${m.pct}%`,v:`× ${mult}`},{l:'Total',v:`${task.answer}`}]};
+    }
+    case 'apply-growth': {
+      const factor = r2((100+m.pct)/100), chg = r2(m.V*Math.abs(m.pct)/100);
+      return {title:m.pct>0?'Add the increase':'Subtract the drop',
+        body:`${Math.abs(m.pct)}% of ${m.V} is ${chg}. ${m.pct>0?'Add':'Subtract'} it: ${m.V} ${m.pct>0?'+':'−'} ${chg} = ${m.res}. (Or multiply by ${factor}.)`,
+        steps:[{l:`${Math.abs(m.pct)}%`,v:`${chg}`},{l:m.pct>0?'+':'−',v:`${m.res}`},{l:`×${factor}`,v:`${m.res}`}]};
+    }
+    case 'compound-growth': {
+      const factor = r2(1+m.P/100);
+      return {title:'Multiply by the factor each year',
+        body:`Each year multiplies by ${factor}. Apply it ${m.N} times: ${m.V} × ${factor}^${m.N}. Don't just add ${m.P*m.N}% — compounding grows faster than simple addition.`,
+        steps:[{l:'Factor',v:`${factor}`},{l:`^ ${m.N}`,v:`${r2(Math.pow(factor,m.N))}`},{l:'Answer',v:`${m.res}`}]};
+    }
+    case 'rule-of-72':
+      return {title:'72 ÷ rate ≈ doubling time',
+        body:`The Rule of 72: years to double ≈ 72 ÷ growth rate. Here 72 ÷ ${m.r} = ${task.answer} years. Works because of compounding — a fast, interview-safe estimate.`,
+        steps:[{l:'72',v:'72'},{l:`÷ ${m.r}`,v:`${task.answer}`},{l:'Years',v:`${task.answer}`}]};
+    case 'perfect-square-root':
+      return {title:'Reverse the square',
+        body:`A square root asks which number squared gives the value. Here you are looking for the number whose square is ${m.square}.`,
+        steps:[{l:'Root',v:`${m.root}`},{l:`${m.root}^2`,v:`${m.square}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'near-square-root':
+      return {title:'Bound between squares',
+        body:`Find the two perfect squares around ${m.n}. The square root is between ${m.low} and ${m.high}; choose the closer whole number.`,
+        steps:[{l:`${m.low}^2`,v:`${m.low*m.low}`},{l:`${m.high}^2`,v:`${m.high*m.high}`},{l:'Nearest',v:`${task.answer}`}]};
+    case 'weighted-average': {
+      const part1 = r2(m.w*m.a/100), part2 = r2((100-m.w)*m.b/100);
+      return {title:'Weight each, then add',
+        body:`Not a simple average — weight by share. ${m.w}% of ${m.a} = ${part1}, ${100-m.w}% of ${m.b} = ${part2}. Add them. The answer leans toward the bigger weight.`,
+        steps:[{l:`${m.w}%·${m.a}`,v:`${part1}`},{l:`${100-m.w}%·${m.b}`,v:`${part2}`},{l:'Sum',v:`${task.answer}`}]};
+    }
+    case 'expected-value': {
+      const part1 = r2(m.p*m.a/100), part2 = r2((100-m.p)*m.b/100);
+      return {title:'Outcome × probability, summed',
+        body:`Expected value = each outcome times its chance, added up. ${m.p}% × ${m.a} = ${part1}, ${100-m.p}% × ${m.b} = ${part2}.`,
+        steps:[{l:`${m.p}%·${m.a}`,v:`${part1}`},{l:`${100-m.p}%·${m.b}`,v:`${part2}`},{l:'EV',v:`${task.answer}`}]};
+    }
+    case 'chained-product':
+      return {title:'Multiply two, then the third',
+        body:`Chain it in steps: ${m.a} × ${m.b} = ${m.a*m.b}, then × ${m.c}. Pick the easiest pair first to keep numbers round.`,
+        steps:[{l:`${m.a}×${m.b}`,v:`${m.a*m.b}`},{l:`× ${m.c}`,v:`${task.answer}`},{l:'Answer',v:`${task.answer}`}]};
+    case 'scaling-zeros': {
+      const zeros = m.pa + m.pb;
+      return {title:'Multiply digits, append zeros',
+        body:`Strip the zeros: ${m.aBase} × ${m.bBase} = ${m.aBase*m.bBase}. Then re-attach all ${zeros} zeros (${m.pa} + ${m.pb}).`,
+        steps:[{l:'Digits',v:`${m.aBase}×${m.bBase}=${m.aBase*m.bBase}`},{l:'Zeros',v:`+${zeros}`},{l:'Answer',v:`${task.answer.toLocaleString()}`}]};
+    }
+    default:
+      return {title:'Tip',body:'',steps:[]};
+  }
+}
+
+function tipHtml(task) {
+  const t = buildTip(task);
+  return `<div class="tip-card">
+    <div class="tip-title">${t.title}</div>
+    <div class="diag-row">${t.steps.map(s=>`<div class="diag-box"><div class="diag-lbl">${s.l}</div><div class="diag-val">${s.v||'—'}</div></div>`).join('')}</div>
+    ${t.body?`<div class="tip-body">${t.body}</div>`:''}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+const S = {
+  tab:'home',
+  mode:'free-practice',
+  setupMode:'simple',
+  difficulty:2,
+  questionCount:10,
+  timerSeconds:10,
+  selectedCats:[...DEFAULT_CATS],
+  selectedPats:[...DEFAULT_PATS],
+  status:'idle',
+  task:null,
+  input:'',
+  taskStart:0,
+  results:[],
+  lastResult:null,
+  streak:0,
+  totalXP:0,
+  sessionXP:0,
+  tipVisible:false,
+  trainingView:'quick',
+  presets:[],
+  currentPresetId:null,
+  editingPreset:null,
+  sessionNote:'',
+  homeView:'main',
+  homeTiles:null,
+  editingTileIdx:0,
+  editingTile:null,
+  smartMemory:{},
+  recentPats:[],
+  lastCat:null,
+  smartPromotions:[],
+  feedbackPending:false,
+  theme:'mint',
+  combo:0,
+  bestCombo:0,
+  weightWeak:true,
+};
+
+const THEMES = [
+  {id:'mint', name:'Mint', sw:['#f5f0e8','#dce5d4','#7d9b76']},
+  {id:'ocean', name:'Ocean', sw:['#e2ecfa','#d3e2f7','#2b6fd4']},
+  {id:'midnight', name:'Midnight', sw:['#1e242c','#333d47','#86d6ad']},
+  {id:'mono', name:'Mono', sw:['#f4f4f2','#ececea','#2c2c2a']},
+];
+const isValidTheme = id => THEMES.some(t=>t.id===id);
+function applyTheme(id){
+  S.theme = isValidTheme(id) ? id : 'mint';
+  document.body.setAttribute('data-theme', S.theme);
+  try{ localStorage.setItem('ma_theme', S.theme); }catch(e){}
+}
+function loadTheme(){
+  try{ const t=localStorage.getItem('ma_theme'); if(t && isValidTheme(t)) S.theme=t; }catch(e){}
+  if(!isValidTheme(S.theme)) S.theme='mint';
+  document.body.setAttribute('data-theme', S.theme);
+}
+function pulse(good){
+  const el=document.getElementById('pulse-layer');
+  if(!el) return;
+  el.className='';
+  void el.offsetWidth;
+  el.className = good ? 'good' : 'bad';
+}
+// SVG icon set (line style)
+const ICON = {
+  home:'<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/>',
+  train:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/>',
+  stats:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M5.5 21a7 7 0 0 1 13 0"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  enter:'<polyline points="20 6 9 17 4 12"/>',
+  del:'<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>',
+};
+function icon(name, size){
+  const s = size||20;
+  return `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[name]||''}</svg>`;
+}
+function segDiff(level){
+  const cells = [1,2,3,4,5].map(i=>`<i class="seg-cell${i<=level?' on':''}"></i>`).join('');
+  return `<span class="seg-diff"><span class="seg-cells">${cells}</span><span class="seg-lbl">L${level}</span></span>`;
+}
+
+function defaultTimerSeconds(difficulty) {
+  return ({1:12,2:10,3:8,4:10,5:15})[clampDifficulty(difficulty)] || 10;
+}
+function clampTimerSeconds(seconds) {
+  return Math.min(120, Math.max(3, Math.round(Number(seconds) || 10)));
+}
+function timerSecondsFor(obj) {
+  return clampTimerSeconds(obj?.timerSeconds || defaultTimerSeconds(obj?.difficulty || S.difficulty));
+}
+function timerMeta(obj) {
+  return obj?.mode === 'timed-drill' ? `${timerSecondsFor(obj)}s` : 'Free';
+}
+
+function timeLimit() {
+  if (S.mode!=='timed-drill') return 0;
+  return timerSecondsFor(S) * 1000;
+}
+
+function xpLevel(xp) {
+  if (xp>=7000) return 'Master';
+  if (xp>=3500) return 'Expert';
+  if (xp>=1500) return 'Solver';
+  if (xp>=500)  return 'Learner';
+  return 'Novice';
+}
+
+function difficultyBadgeHtml(d) {
+  return segDiff(d);
+}
+
+function selectedPatterns() {
+  if (S.setupMode==='advanced' || S.setupMode==='smart') return cleanPats(S.selectedPats);
+  // Fixed: flatten all categories → equal probability per pattern (not per category)
+  return cleanPats(cleanCats(S.selectedCats).flatMap(c => PATS_BY_CAT[c]));
+}
+
+function patCategory(patId) {
+  return Object.keys(PATS_BY_CAT).find(c => PATS_BY_CAT[c].includes(patId)) || null;
+}
+
+// Per-pattern accuracy (saved history + current session). null = never attempted.
+function patternAccuracy() {
+  const byPat = {};
+  loadHistory().flatMap(s=>s.results).forEach(r=>{
+    if(!byPat[r.patId]) byPat[r.patId]={c:0,n:0};
+    byPat[r.patId].n++; if(r.ok) byPat[r.patId].c++;
+  });
+  S.results.forEach(r=>{
+    const p=r.task.patId; if(!byPat[p]) byPat[p]={c:0,n:0};
+    byPat[p].n++; if(r.isCorrect) byPat[p].c++;
+  });
+  const acc={};
+  Object.entries(byPat).forEach(([p,v])=>{ acc[p] = v.n ? (v.c/v.n*100) : null; });
+  return acc;
+}
+// Lower accuracy → higher weight. Unseen patterns get above-average focus.
+function patternWeight(patId, accMap) {
+  const a = accMap[patId];
+  if (a==null) return 2.2;
+  return 0.6 + (100 - a) / 50;   // 100%→0.6, 50%→1.6, 0%→2.6
+}
+function weightedPick(cands, accMap) {
+  const ws = cands.map(p => patternWeight(p, accMap));
+  const total = ws.reduce((s,w)=>s+w, 0);
+  let r = Math.random() * total;
+  for (let i=0;i<cands.length;i++){ r -= ws[i]; if (r<=0) return cands[i]; }
+  return cands[cands.length-1];
+}
+
+function createNextTask() {
+  const pats = selectedPatterns();
+  const recentLimit = Math.min(3, Math.max(1, Math.floor(pats.length/2)));
+  const recent = S.recentPats.slice(0, recentLimit);
+  const lc = S.lastCat;          // last category
+
+  // Priority 1: different category AND not recently used (ideal)
+  const p1 = pats.filter(p => !recent.includes(p) && (!lc || patCategory(p) !== lc));
+  // Priority 2: different category, ignoring recent (breaks deadlock when only 1 arith pattern)
+  const p2 = lc ? pats.filter(p => patCategory(p) !== lc) : [];
+  // Priority 3: not recently used, any category
+  const p3 = pats.filter(p => !recent.includes(p));
+
+  const candidates = p1.length ? p1 : p2.length ? p2 : p3.length ? p3 : pats;
+  // Weakness-weighted pick when enabled (and more than one option); else uniform.
+  const patId = (S.weightWeak && candidates.length > 1)
+    ? weightedPick(candidates, patternAccuracy())
+    : pick(candidates);
+
+  S.recentPats = [patId, ...S.recentPats.filter(p=>p!==patId)].slice(0, recentLimit);
+  S.lastCat = patCategory(patId);
+
+  const rawDiff = S.setupMode === 'smart' ? getSmartDifficulty(patId) : S.difficulty;
+  const diff = effectiveDifficulty(patId, rawDiff);
+  return GENERATORS[patId](diff);
+}
+
+function isRoundComplete() {
+  return S.results.length >= S.questionCount;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════════════════════
+let _timerInt = null;
+let _cdInt = null;
+let _autosubmitId = null;
+
+function stopTimer() {
+  clearInterval(_timerInt); _timerInt=null;
+  clearTimeout(_autosubmitId); _autosubmitId=null;
+}
+
+function startTimer(limit, taskId) {
+  stopTimer();
+  if (!limit) return;
+  const start = Date.now();
+  function tick() {
+    const elapsed = Date.now()-start;
+    const prog = Math.max(0, 1-elapsed/limit);
+    const bar = document.getElementById('timer-bar');
+    if (bar) {
+      bar.style.width = (prog*100)+'%';
+      bar.style.background = prog>0.4?'#8ed8b5':prog>0.15?'#ffaa44':'#ff9b93';
+    }
+    if (prog<=0) { stopTimer(); }
+  }
+  _timerInt = setInterval(tick, 50);
+  _autosubmitId = setTimeout(()=>{
+    if (S.task && S.task.id===taskId && S.status==='active') {
+      doSubmit({auto:true});
+    }
+  }, limit);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════════════════════════════════
+function allPresets() {
+  return [...BUILT_IN_PRESETS, SMART_PRESET, ...S.presets];
+}
+
+// Fully stop and discard the current round (no resume, no lingering state).
+function abortSession() {
+  stopTimer(); clearInterval(_cdInt);
+  S.status='idle';
+  S.task=null; S.input=''; S.results=[]; S.lastResult=null;
+  S.feedbackPending=false; S.combo=0; S.tipVisible=false; S.currentPresetId=null;
+  const ts=document.getElementById('tip-sheet'); if(ts) ts.innerHTML='';
+}
+function inRound() { return S.status==='active' || S.status==='countdown'; }
+
+function doStartSession(presetOrId) {
+  let preset = null;
+  if (typeof presetOrId === 'string') {
+    preset = allPresets().find(p=>p.id===presetOrId);
+    S.currentPresetId = presetOrId;
+  } else if (presetOrId && typeof presetOrId === 'object') {
+    preset = presetOrId;
+    S.currentPresetId = preset.id || null;
+  } else {
+    S.currentPresetId = null;
+  }
+  if (preset) {
+    S.mode=preset.mode; S.difficulty=preset.difficulty;
+    S.questionCount=preset.questionCount; S.setupMode=preset.setupMode||'simple';
+    S.timerSeconds=timerSecondsFor(preset);
+    S.selectedCats=cleanCats(preset.selectedCats); S.selectedPats=cleanPats(preset.selectedPats);
+  }
+  S.input=''; S.results=[]; S.lastResult=null;
+  S.sessionXP=0; S.tipVisible=false; S.sessionNote=''; S.feedbackPending=false;
+  S.recentPats=[]; S.lastCat=null; S.smartPromotions=[];
+  S.combo=0; S.bestCombo=0;
+  S.task = createNextTask();
+  S.status='countdown';
+  render();
+  startCountdown();
+}
+
+function startCountdown() {
+  let n=3;
+  clearInterval(_cdInt);
+  function tick() {
+    const el = document.getElementById('cd-num');
+    if (el) el.textContent=n;
+    if (n<=0) { clearInterval(_cdInt); doBeginActive(); return; }
+    n--;
+  }
+  tick();
+  _cdInt = setInterval(tick, 1000);
+}
+
+function doBeginActive() {
+  S.status='active';
+  S.taskStart=Date.now();
+  render();
+}
+
+let _hintTimer = null;
+function nudgeEmpty() {
+  const disp = document.querySelector('.ans-display');
+  if (disp) { disp.classList.remove('shake'); void disp.offsetWidth; disp.classList.add('shake'); }
+  const hint = document.getElementById('empty-hint');
+  if (hint) { hint.style.opacity='1'; clearTimeout(_hintTimer); _hintTimer=setTimeout(()=>{ hint.style.opacity='0'; }, 1400); }
+}
+
+function doSubmit(opts) {
+  const auto = !!(opts && opts.auto);
+  if (S.status!=='active') return;
+  if (S.feedbackPending) return;
+  const userVal = parseNum(S.input);
+  // Manual submit with no (valid) answer: don't advance — nudge instead.
+  if (userVal===null && !auto) { nudgeEmpty(); return; }
+  S.feedbackPending=true;
+  const ms = Date.now()-S.taskStart;
+  const ev = evaluate(S.task, userVal, ms);
+  const result = {task:S.task, userVal, input:S.input, ms, isCorrect:ev.isCorrect, score:ev.score};
+  S.results.push(result);
+  S.lastResult = result;
+  if (result.isCorrect) { S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); }
+  else S.combo = 0;
+  if (S.setupMode === 'smart') updateSmartMemory(S.task.patId, result.isCorrect);
+  stopTimer();
+  pulse(result.isCorrect);
+
+  // Show feedback briefly, then next
+  showFeedback(result);
+  setTimeout(()=>{
+    S.lastResult=null;
+    S.feedbackPending=false;
+    hideFeedback();
+    doNext();
+  }, 1400);
+}
+
+function doNext() {
+  if (isRoundComplete()) {
+    const total = S.results.reduce((s,r)=>s+r.score,0);
+    S.sessionXP = Math.max(0,total);
+    S.totalXP += S.sessionXP;
+    S.streak += 1;
+    S.status='complete';
+    S.task=null;
+    saveHistory();
+    savePrefs();
+    if (S.currentPresetId) {
+      const acc = Math.round(S.results.filter(r=>r.isCorrect).length/S.results.length*100);
+      savePresetSession(S.currentPresetId, acc, S.sessionXP, '');
+    }
+    render();
+    return;
+  }
+  S.task = createNextTask();
+  S.input=''; S.tipVisible=false;
+  S.taskStart=Date.now();
+  updateQuestionUI();
+  const tl=timeLimit();
+  if (tl) startTimer(tl, S.task.id);
+}
+
+function updateQuestionUI() {
+  const el = document.getElementById('q-text'); if(el) el.textContent = S.task.prompt;
+  const prog = document.getElementById('prog-txt'); if(prog) prog.textContent = `Question ${S.results.length+1} of ${S.questionCount}`;
+  const tag = document.getElementById('pat-tag'); if(tag) tag.textContent = PAT_LABELS[S.task.patId] || S.task.patId;
+  const diffBadge = document.getElementById('active-diff-badge');
+  if(diffBadge) diffBadge.innerHTML = difficultyBadgeHtml(S.task.d);
+  const cb = document.getElementById('combo-badge');
+  if(cb) cb.innerHTML = S.combo>1 ? `<span class="combo-badge">×${S.combo}</span>` : '';
+  updateAnsDisplay();
+  setTipVisible(false);
+  const bar = document.getElementById('timer-bar'); if(bar) { bar.style.width='100%'; bar.style.background='#8ed8b5'; }
+}
+
+function showFeedback(result) {
+  const overlay = document.getElementById('feedback-overlay');
+  if (!overlay) return;
+  const good = result.isCorrect;
+  overlay.innerHTML = `<div class="fb-card ${good?'good':'bad'}">
+    <div class="fb-title">${good?'Correct':'Wrong'}</div>
+    <div class="fb-detail">${good?fmtNum(result.task.answer):`Answer: ${fmtNum(result.task.answer)}`}</div>
+  </div>`;
+  overlay.style.display='flex';
+}
+
+function hideFeedback() {
+  const overlay = document.getElementById('feedback-overlay');
+  if (overlay) { overlay.innerHTML=''; overlay.style.display='none'; }
+}
+
+function updateAnsDisplay() {
+  const el = document.getElementById('ans-text');
+  if (el) el.textContent = S.input || ' ';
+}
+
+function appendInput(v) {
+  const c=S.input;
+  if (c.length>=10) return;
+  if (v==='.' && c.includes('.')) return;
+  if (v==='-' && c.length>0) return;
+  if (v==='-' && c.includes('-')) return;
+  S.input=c+v;
+  updateAnsDisplay();
+}
+
+function toggleSign() {
+  if (!S.input) S.input='-';
+  else if (S.input.startsWith('-')) S.input=S.input.slice(1);
+  else if (S.input.length<10) S.input='-'+S.input;
+  updateAnsDisplay();
+}
+
+function backspace() { S.input=S.input.slice(0,-1); updateAnsDisplay(); }
+function clearInput() { S.input=''; updateAnsDisplay(); }
+
+function renderTipSheet() {
+  const host = document.getElementById('tip-sheet');
+  if (!host) return;
+  if (S.tipVisible && S.task) {
+    host.innerHTML = `<div class="sheet-backdrop" data-a="tip-close">
+      <div class="sheet" data-a="noop">
+        <div class="sheet-handle"></div>
+        <div class="section-lbl" style="text-align:center;margin:0 0 10px">How to solve it</div>
+        ${tipHtml(S.task)}
+        <button class="primary-btn" data-a="tip-close" style="margin-top:14px"><span>Got it</span></button>
+      </div>
+    </div>`;
+  } else {
+    host.innerHTML = '';
+  }
+}
+function setTipVisible(v) {
+  S.tipVisible = v;
+  renderTipSheet();
+  const btn = document.getElementById('tip-btn-txt');
+  if (btn) btn.textContent = S.tipVisible ? 'Hide tips' : 'Show tips';
+}
+function toggleTip() { setTipVisible(!S.tipVisible); }
+
+// ══════════════════════════════════════════════════════════════════
+// PERSISTENCE
+// ══════════════════════════════════════════════════════════════════
+function savePrefs() {
+  try { localStorage.setItem('ma_prefs', JSON.stringify({
+    mode:S.mode,setupMode:S.setupMode,difficulty:S.difficulty,
+    questionCount:S.questionCount,timerSeconds:S.timerSeconds,selectedCats:S.selectedCats,
+    selectedPats:S.selectedPats,streak:S.streak,totalXP:S.totalXP,
+    weightWeak:S.weightWeak,
+  }));} catch(e){}
+}
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('ma_prefs')||'null');
+    if (!p) return;
+    S.mode=p.mode||S.mode; S.setupMode=p.setupMode||S.setupMode;
+    S.difficulty=p.difficulty||S.difficulty; S.questionCount=p.questionCount||S.questionCount;
+    S.timerSeconds=timerSecondsFor(p);
+    S.selectedCats=cleanCats(p.selectedCats||S.selectedCats); S.selectedPats=cleanPats(p.selectedPats||S.selectedPats);
+    S.streak=p.streak||0; S.totalXP=p.totalXP||0;
+    if (typeof p.weightWeak==='boolean') S.weightWeak=p.weightWeak;
+  } catch(e){}
+}
+function saveHistory() {
+  try {
+    const hist = JSON.parse(localStorage.getItem('ma_hist')||'[]');
+    const accuracy = S.results.length ? Math.round(S.results.filter(r=>r.isCorrect).length/S.results.length*100) : 0;
+    hist.push({
+      ts:Date.now(),
+      mode:S.mode,
+      difficulty:S.difficulty,
+      timerSeconds:S.mode==='timed-drill' ? timerSecondsFor(S) : null,
+      setupMode:S.setupMode,
+      score:S.sessionXP,
+      accuracy,
+      note:S.sessionNote||'',
+      results:S.results.map(r=>({patId:r.task.patId,d:r.task.d,ms:r.ms,ok:r.isCorrect}))
+    });
+    if (hist.length>30) hist.splice(0,hist.length-30);
+    localStorage.setItem('ma_hist', JSON.stringify(hist));
+  } catch(e){}
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('ma_hist')||'[]'); } catch(e){ return []; }
+}
+function updateLatestHistoryNote(note) {
+  try {
+    const hist = JSON.parse(localStorage.getItem('ma_hist')||'[]');
+    if(hist.length){ hist[hist.length-1].note=note; localStorage.setItem('ma_hist', JSON.stringify(hist)); }
+  } catch(e){}
+}
+function computeStats() {
+  const hist = loadHistory();
+  const flat = hist.flatMap(s=>s.results);
+  if (!flat.length) return null;
+  const acc = Math.round(flat.filter(r=>r.ok).length/flat.length*100);
+  const avgMs = Math.round(flat.reduce((s,r)=>s+r.ms,0)/flat.length);
+  const trend = hist.slice(-12).map(s=>Math.round(s.results.reduce((a,r)=>a+r.ms,0)/Math.max(1,s.results.length)));
+  const byPat = {};
+  flat.forEach(r=>{
+    if(!byPat[r.patId]) byPat[r.patId]={pat:r.patId,attempts:0,correct:0,totalMs:0};
+    byPat[r.patId].attempts++;
+    if(r.ok) byPat[r.patId].correct++;
+    byPat[r.patId].totalMs+=r.ms;
+  });
+  const patterns = Object.values(byPat).map(p=>({...p,acc:Math.round(p.correct/p.attempts*100),avgMs:Math.round(p.totalMs/p.attempts)}));
+  patterns.sort((a,b)=>b.avgMs-a.avgMs);
+  const imp = hist.length>=4
+    ? Math.round(hist.slice(0,hist.length/2|0).flatMap(s=>s.results).reduce((a,r)=>a+r.ms,0)/Math.max(1,hist.slice(0,hist.length/2|0).flatMap(s=>s.results).length)
+       - hist.slice(-(hist.length/2|0)).flatMap(s=>s.results).reduce((a,r)=>a+r.ms,0)/Math.max(1,hist.slice(-(hist.length/2|0)).flatMap(s=>s.results).length))
+    : null;
+  return {total:flat.length,acc,avgMs,trend,patterns,imp};
+}
+
+function saveHomeTiles() {
+  try { localStorage.setItem('ma_home_tiles', JSON.stringify(S.homeTiles)); } catch(e){}
+}
+function loadHomeTiles() {
+  try {
+    const t = JSON.parse(localStorage.getItem('ma_home_tiles')||'null');
+    S.homeTiles = (t && t.length===3) ? t : BUILT_IN_PRESETS.map(p=>({...p}));
+  } catch(e){ S.homeTiles = BUILT_IN_PRESETS.map(p=>({...p})); }
+}
+
+function saveSmartMemory() {
+  try { localStorage.setItem('ma_smart', JSON.stringify(S.smartMemory)); } catch(e){}
+}
+function loadSmartMemory() {
+  try { const m=JSON.parse(localStorage.getItem('ma_smart')||'null'); if(m) S.smartMemory=m; } catch(e){}
+}
+function getSmartDifficulty(patId) {
+  return effectiveDifficulty(patId, (S.smartMemory[patId]||{}).difficulty || 2);
+}
+function smartShiftReason(p) {
+  return p.reason || (p.dir==='up' ? '3 correct in a row' : '2 misses in a row');
+}
+function difficultyFocus(patId, d) {
+  const map = {
+    'clean-division':['small exact division','friendly one-digit divisors','friendly two-digit divisors','larger exact quotients','harder exact division'],
+    'divide-by-25':['small /25','clean /25','larger /25','fast /25 recall','large /25 under pressure'],
+    'divide-by-125':['reserved','reserved','x8 then /1000','larger /125','fast /125 scale'],
+    'divide-by-5':['small /5','two-digit /5','/5 and /50 mix','larger clean division','fast scale division'],
+    'general-multiplication':['1 digit × 1 digit','1 digit × friendly 2 digit','1 digit × any 2 digit','friendly 2 digit × 2 digit','any mental-safe 2 digit pair'],
+    'percentage-of':['10%, 50%, 100%','5%, 20%, 25%','common combined percents','multi-anchor percents','harder percent decomposition'],
+    'reverse-percentage':['simple reverse 50%','clean reverse ratios','nontrivial reverse ratios','larger reverse values','harder reverse ratios'],
+    'sequential-percent':['reserved','reserved','clean compound changes','harder two-step compounding','precision compound changes'],
+    'addition-subtraction':['1-digit arithmetic','friendly 2-digit arithmetic','normal 2-digit arithmetic','3-digit with carry/borrow','large mental-safe arithmetic'],
+    'signed-numbers':['small signs','two-number signs','normal signed arithmetic','three-term signed chains','larger signed chains'],
+    'arithmetic-chain':['tiny chains','friendly chains','normal chains','longer chains','larger chains'],
+    'complements':['make 10','make 20','make 50','make 100','make 1000'],
+    'fraction-to-percent':['easy anchors','common anchors','sixths/twelfths','rough anchors','harder approximations'],
+    'fraction-of-number':['easy fractions','common fractions','larger clean fractions','harder denominators','larger fraction drills'],
+    'perfect-square-root':['roots 1-9','roots 10-20','roots 21-40','roots 41-80','roots 81-150'],
+    'near-square-root':['reserved','reserved','reserved','nearest integer roots','larger root estimation'],
+    'fixed-multiplier':['reserved','x12/x19 shortcuts','x18/x75/x101 mix','x999 and larger bases','fast fixed multipliers'],
+    'double-and-halve':['reserved','friendly double/halve','larger double/halve','multi-step reshaping','fast factor reshaping'],
+    'same-tens-sum10':['reserved','reserved','2-digit same tens','3-digit same front','larger same-front pairs'],
+    'multiply-by-11':['small ×11','2-digit ×11','3-digit ×11','larger ×11','mixed ×11 fluency'],
+    'multiply-by-15':['reserved','x10 plus x5','larger x15','fast x15 chunks','large x15 fluency'],
+    'multiply-by-25':['small ×25','2-digit ×25','larger ×25','fast ×25','harder ×25'],
+    'multiply-by-125':['reserved','reserved','x1000 then /8','larger x125','fast x125 scale'],
+    'multiply-by-5':['small ×5','2-digit ×5','×5 and ×50','larger ×5/50','fast scale ×5/50'],
+    'multiply-by-9':['small ×9','2-digit ×9','×99 intro','larger ×9/99','fast ×9/99'],
+    'near-round-anchor':['near 10','near 20/30','near 50/100','2-digit anchors','choose best anchor'],
+    'near-100-product':['reserved','reserved','reserved','two numbers near 100','wider near-100 gaps'],
+    'squares-ending-5':['small n5²','2-digit n5²','larger n5²','3-digit n5²','fast n5²'],
+    'square-near-anchor':['reserved','reserved','near 20/50 squares','near 100/200 squares','larger anchor squares'],
+    'difference-of-squares':['small symmetric pairs','near 20/30','near 50','larger symmetric pairs','harder symmetric pairs'],
+    'ratio-to-percent':['halves & quarters','common ratios','fifths & eighths','harder ratios','rough ratios'],
+    'percent-change':['±10/20/50','clean increases','mixed up/down','harder bases','awkward rates'],
+    'percentage-points':['small rates','wider rates','any rates','close rates','fine differences'],
+    'total-from-share':['10/20/25/50%','common shares','odd shares','larger totals','big-scale totals'],
+    'apply-growth':['±10/20/50','clean growth','mixed growth','harder rates','large bases'],
+    'compound-growth':['2 yrs','2–3 yrs','3 yrs + ×2','3 yrs','3–4 yrs'],
+    'rule-of-72':['easy rates','common rates','more rates','full set','all divisors'],
+    'weighted-average':['50/50','30/70 splits','quartile splits','uneven splits','extreme splits'],
+    'expected-value':['50/50','simple odds','quartile odds','long-shot odds','wide outcomes'],
+    'chained-product':['tiny factors','small factors','mid factors','larger factors','big factors'],
+    'scaling-zeros':['×10s','hundreds','thousands','larger scale','big scale'],
+  };
+  return (map[patId] && map[patId][d-1]) || DIFF_LABELS[d].replace(/^Level \d: /,'');
+}
+function updateSmartMemory(patId, isCorrect) {
+  if (!S.smartMemory[patId]) S.smartMemory[patId]={difficulty:effectiveDifficulty(patId,2),cStreak:0,wStreak:0,attempts:0,correct:0};
+  const m=S.smartMemory[patId];
+  const minD = minDifficultyForPattern(patId);
+  m.difficulty = effectiveDifficulty(patId, m.difficulty || 2);
+  m.attempts++;
+  if (isCorrect) {
+    m.correct++; m.cStreak++; m.wStreak=0;
+    if (m.cStreak>=3 && m.difficulty<5) {
+      const from=m.difficulty; m.difficulty++; m.cStreak=0;
+      S.smartPromotions.push({patId,from,to:m.difficulty,dir:'up',reason:'3 correct in a row',focus:difficultyFocus(patId,m.difficulty),attempts:m.attempts,accuracy:Math.round(m.correct/m.attempts*100)});
+    }
+  } else {
+    m.wStreak++; m.cStreak=0;
+    if (m.wStreak>=2 && m.difficulty>minD) {
+      const from=m.difficulty; m.difficulty--; m.wStreak=0;
+      S.smartPromotions.push({patId,from,to:m.difficulty,dir:'down',reason:'2 misses in a row',focus:difficultyFocus(patId,m.difficulty),attempts:m.attempts,accuracy:Math.round(m.correct/m.attempts*100)});
+    }
+  }
+  saveSmartMemory();
+}
+
+function savePresets() {
+  try { localStorage.setItem('ma_presets', JSON.stringify(S.presets)); } catch(e){}
+}
+function loadPresets() {
+  try { const p=JSON.parse(localStorage.getItem('ma_presets')||'[]'); S.presets=Array.isArray(p)?p:[]; } catch(e){ S.presets=[]; }
+}
+function savePresetSession(presetId, accuracy, score, note) {
+  try {
+    const key='ma_ph_'+presetId;
+    const hist=JSON.parse(localStorage.getItem(key)||'[]');
+    hist.push({ts:Date.now(),accuracy,score,note:note||''});
+    if(hist.length>20) hist.splice(0,hist.length-20);
+    localStorage.setItem(key, JSON.stringify(hist));
+  } catch(e){}
+}
+function updatePresetNote(presetId, note) {
+  try {
+    const key='ma_ph_'+presetId;
+    const hist=JSON.parse(localStorage.getItem(key)||'[]');
+    if(hist.length){ hist[hist.length-1].note=note; localStorage.setItem(key,JSON.stringify(hist)); }
+  } catch(e){}
+}
+function loadPresetHistory(presetId) {
+  try { return JSON.parse(localStorage.getItem('ma_ph_'+presetId)||'[]'); } catch(e){ return []; }
+}
+function presetStats(presetId) {
+  const hist=loadPresetHistory(presetId);
+  if(!hist.length) return null;
+  const avgAcc=Math.round(hist.reduce((s,h)=>s+h.accuracy,0)/hist.length);
+  const lastNote=hist.slice().reverse().find(h=>h.note);
+  return {sessions:hist.length,avgAcc,lastNote:lastNote?.note||null};
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════════════
+let _lastRenderKey = '';
+function render() {
+  stopTimer(); clearInterval(_cdInt);
+  const main = document.getElementById('main');
+  const tb = document.getElementById('tabbar');
+  const isRoundFocused = S.tab==='training' && (S.status==='active'||S.status==='countdown');
+  tb.style.display = isRoundFocused ? 'none' : 'flex';
+  // tip sheet only lives during an active round
+  if (S.status!=='active' && S.tipVisible) { S.tipVisible=false; }
+  const ts = document.getElementById('tip-sheet'); if (ts && S.status!=='active') ts.innerHTML='';
+
+  // Preserve scroll when staying on the same screen (e.g. toggling categories);
+  // reset to top only when navigating to a different screen.
+  const renderKey = `${S.tab}|${S.homeView}|${S.trainingView}|${S.status}|${S.setupMode}`;
+  const prevScroller = main.querySelector('.page, .round-page');
+  const prevScroll = prevScroller ? prevScroller.scrollTop : 0;
+
+  let html = '';
+  if (S.tab==='home') html = renderHome();
+  else if (S.tab==='training') html = renderTraining();
+  else if (S.tab==='stats') html = renderStats();
+  else html = renderProfile();
+  main.innerHTML = html;
+
+  if (renderKey === _lastRenderKey) {
+    const ns = main.querySelector('.page, .round-page');
+    if (ns) ns.scrollTop = prevScroll;
+  }
+  _lastRenderKey = renderKey;
+
+  if (!isRoundFocused) renderTabBar();
+  if (S.status==='active') {
+    const tl=timeLimit();
+    if (tl) startTimer(tl, S.task?.id);
+  }
+}
+
+function renderTabBar() {
+  const tb = document.getElementById('tabbar');
+  const tabs = [{id:'home',l:'Home',ic:'home'},{id:'training',l:'Train',ic:'train'},{id:'stats',l:'Stats',ic:'stats'},{id:'profile',l:'Profile',ic:'profile'}];
+  tb.innerHTML = tabs.map(t=>`<button class="tab-btn${S.tab===t.id?' on':''}" data-a="tab" data-tab="${t.id}"><span class="tab-ic-wrap">${icon(t.ic,22)}<span class="tab-lbl">${t.l}</span></span></button>`).join('');
+}
+
+function renderHome() {
+  if (S.homeView==='settings') return renderHomeSettings();
+  if (S.homeView==='edit-tile') return renderHomeTileEdit();
+  return renderHomeMain();
+}
+
+function renderHomeMain() {
+  const lvl = xpLevel(S.totalXP);
+  const acc = S.results.length ? Math.round(S.results.filter(r=>r.isCorrect).length/S.results.length*100) : null;
+  const score = S.results.length ? S.results.reduce((s,r)=>s+r.score,0) : null;
+  const tiles = S.homeTiles || BUILT_IN_PRESETS;
+  const tileColors = ['easy','medium','hard'];
+  return `<div class="page with-tabs">
+    <div class="home-hdr">
+      <div class="home-hdr-left">
+        <div class="home-hdr-title">Math Arena</div>
+        ${(S.streak||S.totalXP)?`<div class="home-hdr-stats">${S.streak} sessions · ${S.totalXP} XP</div>`:''}
+      </div>
+      <span class="lvl-badge">${lvl}</span>
+    </div>
+
+    <button class="adaptive-hero" data-a="smart-start">
+      <div class="ah-text">
+        <div class="ah-eyebrow">Recommended</div>
+        <div class="ah-title">Adaptive practice</div>
+        <div class="ah-sub">Auto-tunes every skill to your level · ${(()=>{const e=Object.values(S.smartMemory);return e.length?`Avg D${(e.reduce((s,m)=>s+m.difficulty,0)/e.length).toFixed(1)}`:'New';})()}</div>
+      </div>
+      <span class="ah-play"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+    </button>
+
+    <div class="section-lbl">Quick start</div>
+    <div class="tier-grid">
+      ${tiles.map((t,i)=>`<button class="tier-card ${t.tier||tileColors[i]}" data-a="tile-start" data-idx="${i}">
+        <div class="tier-name">${t.name}</div>
+        <div class="tier-desc">D${t.difficulty} · ${timerMeta(t)} · ${t.questionCount}Q</div>
+      </button>`).join('')}
+    </div>
+
+    <div class="section-lbl">Your presets &amp; history</div>
+    ${S.presets.length ? `<div class="home-presets">
+      ${S.presets.map(p=>`<div class="preset-item" data-a="preset-start" data-id="${p.id}">
+        <div class="preset-badge badge-custom">${(p.name||'?').charAt(0).toUpperCase()}</div>
+        <div class="preset-info">
+          <div class="preset-name">${p.name}</div>
+          <div class="preset-meta">${p.setupMode==='smart'?'Adaptive':'D'+p.difficulty} · ${timerMeta(p)} · ${p.questionCount}Q</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0"><path d="M9 6l6 6-6 6"/></svg>
+      </div>`).join('')}
+    </div>` : `<div class="help-txt">Save a round you like as a preset to replay it and track its own history.</div>`}
+    <button class="home-action" data-a="go-presets" style="min-height:52px">
+      <span class="ha-t">${S.presets.length ? 'Manage presets &amp; history' : 'Create a preset'}</span>
+      <span class="ha-s">${S.presets.length ? 'Edit, view per-preset progress &amp; notes' : 'Pick skills, difficulty &amp; length — then save it'}</span>
+    </button>
+
+    ${acc!==null?`<div class="metric-row">
+      <div class="metric"><div class="metric-v">${acc}%</div><div class="metric-l">Last accuracy</div></div>
+      <div class="metric"><div class="metric-v">${score}</div><div class="metric-l">Last score</div></div>
+    </div>`:''}
+  </div>`;
+}
+
+function renderHomeSettings() {
+  const tiles = S.homeTiles || BUILT_IN_PRESETS;
+  const tileColors = ['easy','medium','hard'];
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="back-row"><button class="back-btn" data-a="close-settings">← Home</button></div>
+      <div class="s-title">Home tiles</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Theme</div>
+      <div class="theme-grid">
+        ${THEMES.map(t=>`<button class="theme-card${S.theme===t.id?' on':''}" data-a="set-theme" data-v="${t.id}">
+          <span class="theme-swatch">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+          <span class="theme-name">${t.name}</span>
+        </button>`).join('')}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Practice focus</div>
+      <div class="help-txt">When on, weaker patterns (lower accuracy) come up more often so you train your gaps. Off = every selected pattern equally likely.</div>
+      <div class="seg-row">
+        <button class="choice${S.weightWeak?' on':''}" data-a="set-weak" data-v="1">Focus weak spots</button>
+        <button class="choice${!S.weightWeak?' on':''}" data-a="set-weak" data-v="0">Even mix</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Home tiles</div>
+      <div class="help-txt">Customize the three quick-start tiles on your home screen.</div>
+      <div class="preset-list">
+        ${tiles.map((t,i)=>`<div class="preset-item">
+          <div class="preset-badge badge-${t.tier||tileColors[i]}">${(t.name||'?').charAt(0).toUpperCase()}</div>
+          <div class="preset-info">
+            <div class="preset-name">${t.name}</div>
+            <div class="preset-meta">D${t.difficulty} · ${timerMeta(t)} · ${t.questionCount}Q</div>
+          </div>
+          <div class="preset-actions">
+            <button class="icon-btn" data-a="edit-tile" data-idx="${i}">✏</button>
+          </div>
+        </div>`).join('')}
+      </div>
+      <button class="sec-btn" data-a="reset-tiles"><span>Reset tiles to defaults</span></button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Data &amp; recovery</div>
+      <div class="help-txt">Your progress is stored only in this browser. Back it up before clearing site data or switching device.</div>
+      <button class="sec-btn" data-a="export-data"><span>Export backup (.json)</span></button>
+      <button class="sec-btn" data-a="import-data"><span>Restore from backup</span></button>
+      <input id="import-file" type="file" accept="application/json" style="display:none">
+      <button class="sec-btn" data-a="reset-data"><span style="color:var(--clay)">Reset all progress</span></button>
+    </div>
+  </div>`;
+}
+
+function renderHomeTileEdit() {
+  const t = S.editingTile;
+  const i = S.editingTileIdx;
+  const tileColors = ['easy','medium','hard'];
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="back-row"><button class="back-btn" data-a="close-tile-edit">← Home tiles</button></div>
+      <div class="s-title">Edit tile ${i+1}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Name</div>
+      <input class="text-input" id="tile-name" type="text" placeholder="Tile name" value="${t.name||''}" maxlength="16">
+    </div>
+    <div class="panel">
+      <div class="panel-title">Mode</div>
+      <div class="seg-row">
+        <button class="choice${t.mode==='free-practice'?' on':''}" data-a="tile-mode" data-v="free-practice">Free practice</button>
+        <button class="choice${t.mode==='timed-drill'?' on':''}" data-a="tile-mode" data-v="timed-drill">Timed drill</button>
+      </div>
+    </div>
+    ${renderTimerPanel('tile', t)}
+    <div class="panel">
+      <div class="panel-title">Difficulty</div>
+      <div class="choice-row">
+        ${[1,2,3,4,5].map(v=>`<button class="choice${t.difficulty===v?' on':''}" data-a="tile-diff" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <div class="help-txt">${DIFF_LABELS[t.difficulty]}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Categories</div>
+      <div class="pat-grid">
+        ${Object.keys(PATS_BY_CAT).map(c=>`<button class="pat-choice${(t.selectedCats||[]).includes(c)?' on':''}" data-a="tile-cat" data-v="${c}">${CAT_LABELS[c]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Questions</div>
+      <div class="choice-row">
+        ${[5,10,20,30].map(v=>`<button class="choice${t.questionCount===v?' on':''}" data-a="tile-qcount" data-v="${v}">${v}</button>`).join('')}
+      </div>
+    </div>
+    <button class="primary-btn" data-a="save-tile"><span>Save tile</span></button>
+  </div>`;
+}
+
+function renderTraining() {
+  if (S.status==='countdown') return renderCountdown();
+  if (S.status==='active') return renderActive();
+  if (S.status==='complete') return renderComplete();
+  if (S.trainingView==='presets') return renderPresets();
+  if (S.trainingView==='history') return renderHistory();
+  if (S.trainingView==='preset-edit') return renderPresetEdit();
+  return renderSetup();
+}
+
+function renderPresets() {
+  const all = allPresets();
+  function presetRow(p) {
+    const badgeCls = p.tier==='easy'?'badge-easy':p.tier==='medium'?'badge-medium':p.tier==='hard'?'badge-hard':'badge-custom';
+    const badgeLbl = p.tier==='easy'?'E':p.tier==='medium'?'M':p.tier==='hard'?'H':p.name.charAt(0).toUpperCase();
+    const meta = [p.setupMode==='smart'?'Adaptive':`D${p.difficulty}`, timerMeta(p), `${p.questionCount}Q`].join(' · ');
+    return `<div class="preset-item" data-a="preset-start" data-id="${p.id}">
+      <div class="preset-badge ${badgeCls}">${badgeLbl}</div>
+      <div class="preset-info">
+        <div class="preset-name">${p.name}</div>
+        <div class="preset-meta">${meta}</div>
+      </div>
+      ${!p.builtin?`<div class="preset-actions">
+        <button class="icon-btn" data-a="preset-edit-btn" data-id="${p.id}">✏</button>
+        <button class="icon-btn" data-a="preset-delete" data-id="${p.id}">✕</button>
+      </div>`:''}
+    </div>`;
+  }
+  const builtins = all.filter(p=>p.builtin);
+  const customs = all.filter(p=>!p.builtin);
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="back-row"><button class="back-btn" data-a="go-back">← Back</button></div>
+      <div class="s-title">Presets</div>
+    </div>
+    <button class="primary-btn" data-a="preset-new"><span>+ New preset</span></button>
+    <button class="sec-btn" data-a="go-history"><span>View history</span></button>
+    <div class="section-lbl">Built-in</div>
+    <div class="preset-list">${builtins.map(presetRow).join('')}</div>
+    ${customs.length?`<div class="section-lbl">Mine</div><div class="preset-list">${customs.map(presetRow).join('')}</div>`:''}
+  </div>`;
+}
+
+function renderHistory() {
+  const hist = loadHistory().slice().reverse();
+  const presetRows = S.presets
+    .map(p => ({p, st:presetStats(p.id)}))
+    .filter(x => x.st);
+  const sessionRow = s => {
+    const count = s.results?.length || 0;
+    const avg = count ? Math.round(s.results.reduce((a,r)=>a+(r.ms||0),0)/count) : 0;
+    const hardest = count ? Math.max(...s.results.map(r=>r.d||1)) : (s.difficulty||1);
+    const label = s.setupMode==='smart' ? 'Adaptive' : `D${s.difficulty || hardest}`;
+    return `<div class="res-row">
+      <div class="res-prompt">${fmtDateShort(s.ts)}</div>
+      <div class="res-meta">${label} · ${s.mode==='timed-drill' ? `${s.timerSeconds || ''}s timed` : 'Free'} · ${count}Q</div>
+      <div class="res-ans-row">
+        <span class="${s.accuracy>=80?'good':s.accuracy>=60?'neutral':'bad'}">${s.accuracy ?? 0}% accuracy</span>
+        <span class="res-time">${fmtMs(avg)}</span>
+      </div>
+      ${s.note?`<div class="preset-note">"${s.note.slice(0,80)}${s.note.length>80?'…':''}"</div>`:''}
+    </div>`;
+  };
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="back-row"><button class="back-btn" data-a="go-back">← Back</button></div>
+      <div class="s-title">History</div>
+    </div>
+    <button class="sec-btn" data-a="go-presets-view"><span>Manage presets</span></button>
+    ${hist.length ? `<div class="metric-row">
+      <div class="metric"><div class="metric-v">${hist.length}</div><div class="metric-l">Sessions</div></div>
+      <div class="metric"><div class="metric-v">${Math.round(hist.reduce((s,h)=>s+(h.accuracy||0),0)/hist.length)}%</div><div class="metric-l">Avg accuracy</div></div>
+    </div>` : ''}
+    ${presetRows.length ? `<div class="section-lbl">Preset progress</div>
+      <div class="preset-list">${presetRows.map(({p,st})=>`<div class="preset-item" data-a="preset-start" data-id="${p.id}">
+        <div class="preset-badge badge-custom">${(p.name||'?').charAt(0).toUpperCase()}</div>
+        <div class="preset-info">
+          <div class="preset-name">${p.name}</div>
+          <div class="preset-meta">${st.sessions} sessions · ${st.avgAcc}% avg accuracy</div>
+          ${st.lastNote?`<div class="preset-note">"${st.lastNote.slice(0,60)}${st.lastNote.length>60?'…':''}"</div>`:''}
+        </div>
+      </div>`).join('')}</div>`:''}
+    <div class="section-lbl">Recent sessions</div>
+    ${hist.length ? `<div class="res-list">${hist.slice(0,20).map(sessionRow).join('')}</div>` : `<div class="panel"><div class="body-txt">No completed rounds yet.</div></div>`}
+  </div>`;
+}
+
+function renderPresetEdit() {
+  const ep = S.editingPreset;
+  const isNew = !ep.id;
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="back-row"><button class="back-btn" data-a="go-presets">← Presets</button></div>
+      <div class="s-title">${isNew?'New preset':'Edit preset'}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Name</div>
+      <input class="text-input" id="preset-name" type="text" placeholder="My preset" value="${ep.name||''}" maxlength="24">
+    </div>
+    <div class="panel">
+      <div class="panel-title">Mode</div>
+      <div class="seg-row">
+        <button class="choice${ep.mode==='free-practice'?' on':''}" data-a="ep-mode" data-v="free-practice">Free practice</button>
+        <button class="choice${ep.mode==='timed-drill'?' on':''}" data-a="ep-mode" data-v="timed-drill">Timed drill</button>
+      </div>
+    </div>
+    ${renderTimerPanel('preset', ep)}
+    <div class="panel">
+      <div class="panel-title">Difficulty</div>
+      <div class="choice-row">
+        ${[1,2,3,4,5].map(v=>`<button class="choice${ep.setupMode!=='smart'&&ep.difficulty===v?' on':''}" data-a="ep-diff" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <button class="choice${ep.setupMode==='smart'?' on':''}" data-a="ep-diff" data-v="adaptive" style="width:100%;min-height:44px">Adaptive — auto-adjusts per skill</button>
+      <div class="help-txt">${ep.setupMode==='smart' ? 'Each skill rises after 3 correct in a row and falls after 2 misses. The number above is ignored.' : DIFF_LABELS[ep.difficulty]}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Categories</div>
+      <div class="pat-grid">
+        ${Object.keys(PATS_BY_CAT).map(c=>`<button class="pat-choice${ep.selectedCats.includes(c)?' on':''}" data-a="ep-cat" data-v="${c}">${CAT_LABELS[c]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Questions</div>
+      <div class="choice-row">
+        ${[5,10,20,30].map(v=>`<button class="choice${ep.questionCount===v?' on':''}" data-a="ep-qcount" data-v="${v}">${v}</button>`).join('')}
+      </div>
+    </div>
+    <button class="primary-btn" data-a="preset-save"><span>Save preset</span></button>
+    ${!isNew?`<button class="sec-btn" data-a="preset-delete" data-id="${ep.id}" style="margin-top:2px"><span>Delete preset</span></button>`:''}
+  </div>`;
+}
+
+function renderTimerPanel(scope, obj) {
+  if (obj.mode !== 'timed-drill') return '';
+  const seconds = timerSecondsFor(obj);
+  const action = scope==='tile' ? 'tile-timer' : scope==='preset' ? 'ep-timer' : 'timer';
+  const inputAction = `${action}-input`;
+  return `<div class="panel">
+    <div class="panel-title">Time per question</div>
+    <div class="choice-row">
+      ${TIMER_SECONDS_OPTIONS.map(v=>`<button class="choice${seconds===v?' on':''}" data-a="${action}" data-v="${v}">${v}s</button>`).join('')}
+    </div>
+    <input class="text-input" data-a="${inputAction}" type="number" inputmode="numeric" min="3" max="120" step="1" value="${seconds}" aria-label="Custom seconds per question">
+    <div class="help-txt">Custom timer: 3-120 seconds. Auto-submits when time runs out.</div>
+  </div>`;
+}
+
+function syncTimerInput(scope) {
+  const action = scope==='tile' ? 'tile-timer-input' : scope==='preset' ? 'ep-timer-input' : 'timer-input';
+  const el = document.querySelector(`[data-a="${action}"]`);
+  if (!el) return null;
+  const seconds = clampTimerSeconds(el.value);
+  el.value = seconds;
+  return seconds;
+}
+
+function renderSetup() {
+  const isSimple = S.setupMode==='simple';
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="eyebrow">${isSimple?'Simple training':'Specific training'}</div>
+      <div class="s-title">Set up your round</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Training type</div>
+      <div class="seg-row">
+        <button class="choice${S.setupMode==='simple'?' on':''}" data-a="setup" data-v="simple">Simple</button>
+        <button class="choice${S.setupMode==='advanced'?' on':''}" data-a="setup" data-v="advanced">Specific</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Mode</div>
+      <div class="seg-row">
+        <button class="choice${S.mode==='free-practice'?' on':''}" data-a="mode" data-v="free-practice">Free practice</button>
+        <button class="choice${S.mode==='timed-drill'?' on':''}" data-a="mode" data-v="timed-drill">Timed drill</button>
+      </div>
+      ${S.mode==='timed-drill'?`<div class="help-txt">Timer bar runs per question. Auto-submits when it runs out.</div>`:''}
+    </div>
+    ${renderTimerPanel('setup', S)}
+    <div class="panel">
+      <div class="panel-title">Difficulty</div>
+      <div class="choice-row">
+        ${[1,2,3,4,5].map(v=>`<button class="choice${S.difficulty===v?' on':''}" data-a="diff" data-v="${v}">${v}</button>`).join('')}
+      </div>
+      <div class="help-txt">${DIFF_LABELS[S.difficulty]}</div>
+    </div>
+    ${isSimple ? renderCatPanel() : renderScenarioPanel()}
+    <div class="panel">
+      <div class="panel-title">Questions</div>
+      <div class="choice-row">
+        ${[5,10,20,30].map(v=>`<button class="choice${S.questionCount===v?' on':''}" data-a="qcount" data-v="${v}">${v}</button>`).join('')}
+      </div>
+    </div>
+    <button class="primary-btn" data-a="begin"><span>Begin round</span></button>
+  </div>`;
+}
+
+function renderCatPanel() {
+  const cats = Object.keys(PATS_BY_CAT);
+  return `<div class="panel">
+    <div class="panel-title">Categories</div>
+    <div class="pat-grid">
+      ${cats.map(c=>`<button class="pat-choice${S.selectedCats.includes(c)?' on':''}" data-a="toggle-cat" data-v="${c}">${CAT_LABELS[c]}</button>`).join('')}
+    </div>
+    <div class="help-txt">Each category mixes its active patterns equally during the round.</div>
+  </div>`;
+}
+
+function renderScenarioPanel() {
+  return `<div class="sc-list">
+    ${SCENARIO_GROUPS.map(g=>`<div class="sc-panel">
+      <div class="sc-head"><div class="sc-head-t">${g.title}</div><div class="sc-head-d">${g.desc}</div></div>
+      <div class="sc-chips">
+        ${g.items.filter(it=>it.active).map(it=>{
+          const isOn = S.selectedPats.includes(it.id);
+          return `<button class="chip${isOn?' on':''}" data-a="toggle-pat" data-v="${it.id}">
+            <span>${it.label}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderCountdown() {
+  return `<div class="center-stage">
+    <div class="stage-lbl">Round starts in</div>
+    <div class="cd-num" id="cd-num">3</div>
+    <div class="body-txt">Get your thumb ready.</div>
+  </div>`;
+}
+
+function renderActive() {
+  const task = S.task;
+  if (!task) return '';
+  const tl = timeLimit();
+  return `<div class="round-page">
+    ${tl?`<div class="timer-track"><div id="timer-bar"></div></div>`:`<div style="height:4px"></div>`}
+    <div class="prog-row">
+      <span style="display:flex;align-items:center;gap:9px">
+        <button class="round-exit" data-a="exit-round" aria-label="Stop round">${icon('back',18)}</button>
+        <span class="prog-txt" id="prog-txt">Question ${S.results.length+1} of ${S.questionCount}</span>
+      </span>
+      <span id="combo-badge">${S.combo>1?`<span class="combo-badge">×${S.combo}</span>`:''}</span>
+    </div>
+    <div class="feedback-overlay" id="feedback-overlay" style="display:none"></div>
+    <div class="q-stage">
+      <div class="q-meta-row">
+        <div class="pat-tag" id="pat-tag">${PAT_LABELS[task.patId]||task.patId}</div>
+        <div id="active-diff-badge">${difficultyBadgeHtml(task.d)}</div>
+      </div>
+      <div class="q-text" id="q-text">${task.prompt}</div>
+      <div class="ans-display"><div class="ans-text" id="ans-text">&nbsp;</div></div>
+      <div id="empty-hint" class="empty-hint">Enter an answer first</div>
+      <button class="tip-btn" data-a="tip"><span id="tip-btn-txt">Show tips</span></button>
+    </div>
+    <div class="keypad">
+      <button class="key" data-a="digit" data-v="7">7</button>
+      <button class="key" data-a="digit" data-v="8">8</button>
+      <button class="key" data-a="digit" data-v="9">9</button>
+      <button class="key action" data-a="back" aria-label="Delete">${icon('del',22)}</button>
+      <button class="key" data-a="digit" data-v="4">4</button>
+      <button class="key" data-a="digit" data-v="5">5</button>
+      <button class="key" data-a="digit" data-v="6">6</button>
+      <button class="key action" data-a="clear">C</button>
+      <button class="key" data-a="digit" data-v="1">1</button>
+      <button class="key" data-a="digit" data-v="2">2</button>
+      <button class="key" data-a="digit" data-v="3">3</button>
+      <button class="key action" data-a="digit" data-v="-">−</button>
+      <button class="key action" data-a="digit" data-v=".">.</button>
+      <button class="key" data-a="digit" data-v="0">0</button>
+      <button class="key action" data-a="sign">±</button>
+      <button class="key primary" data-a="submit" aria-label="Submit">${icon('enter',24)}</button>
+    </div>
+  </div>`;
+}
+
+function renderComplete() {
+  const results = S.results;
+  const score = results.reduce((s,r)=>s+r.score,0);
+  const acc = results.length ? Math.round(results.filter(r=>r.isCorrect).length/results.length*100) : 0;
+  const hasPreset = !!S.currentPresetId;
+  const showAdaptiveDifficulty = S.setupMode==='smart';
+  return `<div class="page with-tabs">
+    <div class="s-header">
+      <div class="eyebrow">Round complete</div>
+      <div class="s-title">Review your answers</div>
+    </div>
+    ${S.sessionXP>0?`<div class="xp-banner">
+      <div class="xp-val">+${S.sessionXP} XP</div>
+      <div class="xp-lbl">Streak: ${S.streak} sessions</div>
+    </div>`:''}
+    <div class="metric-row">
+      <div class="metric"><div class="metric-v">${acc}%</div><div class="metric-l">Accuracy</div></div>
+      <div class="metric"><div class="metric-v">${score}</div><div class="metric-l">Score</div></div>
+    </div>
+    ${S.smartPromotions.length>0?`<div class="panel">
+      <div class="panel-title">Difficulty shifts</div>
+      <div class="help-txt">Smart mode raises a pattern after 3 correct in a row and lowers it after 2 misses in a row.</div>
+      ${S.smartPromotions.map(p=>`<div class="pt-row">
+        <div class="pt-main">
+          <div class="pt-title">${PAT_LABELS[p.patId]||p.patId}</div>
+          <div class="pt-meta">${smartShiftReason(p)} · next focus: ${p.focus||difficultyFocus(p.patId,p.to)}</div>
+        </div>
+        <div class="pt-vals">
+          <div class="${p.dir==='up'?'shift-up':'shift-dn'}">D${p.from} → D${p.to}</div>
+          <div style="font-size:11px;font-weight:700;color:#68736b">${p.accuracy??''}${p.accuracy!=null?'%':''}</div>
+        </div>
+      </div>`).join('')}
+    </div>`:''}
+    <div class="note-panel">
+      <div class="panel-title">Session note</div>
+      <textarea class="note-textarea" id="session-note" placeholder="Observations, patterns to work on, what felt slow…" maxlength="200">${S.sessionNote}</textarea>
+      <div class="seg-row">
+        <button class="primary-btn" data-a="save-note" style="flex:1"><span>Save &amp; done</span></button>
+        ${hasPreset?`<button class="sec-btn" data-a="quick-restart" style="flex:1"><span>↺ Restart</span></button>`:''}
+      </div>
+    </div>
+    <div class="res-list">
+      ${results.map(r=>`<div class="res-row">
+        <div class="res-prompt">${r.task.prompt}</div>
+        ${showAdaptiveDifficulty?`<div class="res-meta">Difficulty ${r.task.d} · ${PAT_LABELS[r.task.patId]||r.task.patId}</div>`:''}
+        <div class="res-ans-row">
+          <span class="${r.isCorrect?'good':'bad'}">${r.isCorrect?fmtNum(r.task.answer):`${r.input||'—'} → ${fmtNum(r.task.answer)}`}</span>
+          <span class="res-time">${fmtMs(r.ms)}</span>
+        </div>
+      </div>`).join('')}
+    </div>
+    <button class="sec-btn" data-a="again"><span>Train again</span></button>
+  </div>`;
+}
+
+function lineChartSvg(values) {
+  const W=300,H=120,padL=6,padR=6,padT=10,padB=14;
+  if(!values || !values.length) return '';
+  const n=values.length;
+  const max=Math.max(...values), min=Math.min(...values), span=(max-min)||1;
+  const xw=W-padL-padR, yh=H-padT-padB;
+  const xs=i=> n===1 ? padL+xw/2 : padL+(i/(n-1))*xw;
+  const ys=v=> padT+(1-(v-min)/span)*yh;
+  const pts=values.map((v,i)=>[xs(i),ys(v)]);
+  const f=p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  const line=pts.map((p,i)=>`${i?'L':'M'}${f(p)}`).join(' ');
+  const area=`M${padL} ${H-padB} L`+pts.map(f).join(' L')+` L${(W-padR)} ${H-padB} Z`;
+  const grid=[0,0.5,1].map(g=>{const y=padT+g*yh;return `<line class="lc-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}"/>`}).join('');
+  const dots=pts.map(p=>`<circle class="lc-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6"/>`).join('');
+  return `<svg class="linechart" viewBox="0 0 ${W} ${H}" role="img" aria-label="trend">${grid}<path class="lc-area" d="${area}"/><path class="lc-line" d="${line}"/>${dots}</svg>`;
+}
+
+function activityHeatmap() {
+  const hist = loadHistory();
+  const byDay = {};
+  hist.forEach(s=>{ const d=new Date(s.ts); byDay[`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`] = (byDay[`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`]||0)+1; });
+  const today = new Date(); today.setHours(0,0,0,0);
+  const cells = [];
+  for (let i=27;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); cells.push(byDay[`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`]||0); }
+  const lvl = c => c===0?0 : c===1?1 : c===2?2 : c<=4?3 : 4;
+  return `<div class="heatmap">${cells.map(c=>`<div class="heat-cell" style="background:var(--heat${lvl(c)})" title="${c} session${c===1?'':'s'}"></div>`).join('')}</div>
+    <div class="heat-legend"><span>Less</span>${[0,1,2,3,4].map(i=>`<span class="hl-sq" style="background:var(--heat${i})"></span>`).join('')}<span>More</span></div>`;
+}
+
+function renderStats() {
+  const stats = computeStats();
+  if (!stats) return `<div class="page with-tabs">
+    <div class="s-header"><div class="eyebrow">Stats</div><div class="s-title">Speed progress</div></div>
+    <div class="panel"><div class="body-txt">Finish a few rounds and timing data will appear here.</div></div>
+  </div>`;
+
+  const impFmt = (v) => v===null?'—':Math.abs(v)<50?'flat':v>0?`−${fmtMs(v)}`:`+${fmtMs(Math.abs(v))}`;
+  const impCls = (v) => v===null||Math.abs(v)<50?'neutral':v>0?'good':'bad';
+  const maxTrend = Math.max(...stats.trend,1);
+  return `<div class="page with-tabs">
+    <div class="s-header"><div class="eyebrow">Stats</div><div class="s-title">Speed progress</div></div>
+    <div class="metric-row">
+      <div class="metric"><div class="metric-v">${stats.total}</div><div class="metric-l">Answers</div></div>
+      <div class="metric"><div class="metric-v">${stats.acc}%</div><div class="metric-l">Accuracy</div></div>
+    </div>
+    <div class="metric-row">
+      <div class="metric"><div class="metric-v">${fmtMs(stats.avgMs)}</div><div class="metric-l">Avg time</div></div>
+      <div class="metric"><div class="metric-v ${impCls(stats.imp)}">${impFmt(stats.imp)}</div><div class="metric-l">Change</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Timing evolution</div>
+      <div class="help-txt">Average time per question, recent sessions. Lower is faster.</div>
+      ${stats.trend.length>1 ? lineChartSvg(stats.trend) : `<div class="timing-bars">${stats.trend.map(v=>`<div class="tb-slot"><div class="tb-fill" style="height:${Math.max(12,v/maxTrend*120)}px"></div><div class="tb-lbl">${fmtMs(v)}</div></div>`).join('')}</div>`}
+      <div class="prog-row"><span class="help-txt">${fmtMs(stats.trend[0])}</span><span class="help-txt">now ${fmtMs(stats.trend[stats.trend.length-1])}</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Activity</div>
+      <div class="help-txt">Sessions over the last 4 weeks.</div>
+      ${activityHeatmap()}
+    </div>
+    ${(()=>{
+      const entries=Object.entries(S.smartMemory).sort((a,b)=>b[1].attempts-a[1].attempts);
+      if(!entries.length) return '';
+      return `<div class="panel">
+        <div class="panel-title">Smart mastery</div>
+        <div class="help-txt">Current level per pattern. Up after 3 correct in a row; down after 2 misses.</div>
+        <div class="pt-list">${entries.map(([patId,m])=>`<div class="pt-row">
+          <div class="pt-main">
+            <div class="pt-title">${PAT_LABELS[patId]||patId}</div>
+            <div class="pt-meta">${m.attempts} attempts · ${m.attempts>0?Math.round(m.correct/m.attempts*100):0}% correct · ${difficultyFocus(patId,m.difficulty)}</div>
+          </div>
+          <div class="pt-vals">
+            <div class="pt-time" style="color:var(--blue)">${segDiff(m.difficulty)}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted)">${m.cStreak>0?`${m.cStreak}/3 up`:m.wStreak>0?`${m.wStreak}/2 down`:'steady'}</div>
+          </div>
+        </div>`).join('')}</div>
+      </div>`;
+    })()}
+    <div class="panel">
+        <div class="panel-title">Speed by pattern</div>
+      <div class="pt-list">
+        ${stats.patterns.map(p=>`<div class="pt-row">
+          <div class="pt-main">
+            <div class="pt-title">${PAT_LABELS[p.pat]||p.pat}</div>
+            <div class="pt-meta">${p.attempts} attempts · ${p.acc}% correct</div>
+          </div>
+          <div class="pt-vals">
+            <div class="pt-time">${fmtMs(p.avgMs)}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProfile() {
+  const lvl = xpLevel(S.totalXP);
+  const thresholds = [0,500,1500,3500,7000,Infinity];
+  const curIdx = [0,500,1500,3500,7000].filter(t=>S.totalXP>=t).length-1;
+  const prev = thresholds[curIdx], next = thresholds[Math.min(curIdx+1,thresholds.length-1)];
+  const prog = S.totalXP>=7000?100:Math.round((S.totalXP-prev)/(next-prev)*100);
+  return `<div class="page with-tabs">
+    <div class="s-header"><div class="eyebrow">Profile</div><div class="s-title">Your progress</div></div>
+    <div class="panel">
+      <div class="panel-title">Level</div>
+      <div class="lvl-title">${lvl}</div>
+      <div class="xp-total">${S.totalXP} XP total</div>
+      <div class="xp-track"><div class="xp-fill" style="width:${prog}%"></div></div>
+      <div class="help-txt">${S.totalXP>=7000?'Maximum level reached.':`${next-S.totalXP} XP to next level`}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Streak</div>
+      <div class="streak-val">${S.streak} sessions</div>
+      <div class="body-txt">${S.streak===0?'Complete your first round to start your streak.':'Streak counts every completed round.'}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Goal</div>
+      <div class="body-txt">Fast, accurate mental math with clear patterns and steady progress.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Data</div>
+      <div class="body-txt">History stored in browser localStorage. No account needed.</div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// EVENT DELEGATION
+// ══════════════════════════════════════════════════════════════════
+document.getElementById('phone').addEventListener('click', e=>{
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  switch(a) {
+    case 'tab':
+      if (inRound() && !confirm('Leave this round? It will be stopped and progress lost.')) break;
+      if (inRound()) abortSession();
+      S.tab=el.dataset.tab; S.status='idle'; S.feedbackPending=false; stopTimer(); render(); break;
+    case 'exit-round':
+      if (confirm('Stop this round? Progress will be lost.')) { abortSession(); S.tab='home'; render(); }
+      break;
+    // Quick start from home
+    case 'quick-diff': S.difficulty=parseInt(v); savePrefs(); render(); break;
+    case 'start': S.tab='training'; S.setupMode='simple'; savePrefs(); doStartSession(); break;
+    case 'tile-start': {
+      const tile=(S.homeTiles||BUILT_IN_PRESETS)[parseInt(el.dataset.idx)];
+      S.tab='training'; doStartSession(tile);
+      break;
+    }
+    case 'smart-start': S.tab='training'; doStartSession(SMART_PRESET); break;
+    case 'open-settings':
+      // Toggle: gear opens settings; tapping it again (already in settings) returns home.
+      if (S.tab==='home' && (S.homeView==='settings'||S.homeView==='edit-tile')) {
+        S.homeView='main';
+      } else {
+        if (inRound()) { if (!confirm('Leave this round? It will be stopped and progress lost.')) break; abortSession(); }
+        S.tab='home'; S.status='idle'; S.homeView='settings';
+      }
+      render(); break;
+    case 'close-settings': S.homeView='main'; render(); break;
+    case 'set-theme': applyTheme(v); render(); break;
+    case 'set-weak': S.weightWeak = v==='1'; savePrefs(); render(); break;
+    case 'export-data': exportBackup(); break;
+    case 'import-data': document.getElementById('import-file')?.click(); break;
+    case 'reset-data':
+      if (confirm('Reset ALL progress, presets, tiles and settings? This cannot be undone. Consider exporting a backup first.')) resetAllData();
+      break;
+    case 'edit-tile': {
+      const idx=parseInt(el.dataset.idx);
+      S.editingTileIdx=idx;
+      S.editingTile={...(S.homeTiles||BUILT_IN_PRESETS)[idx]};
+      S.homeView='edit-tile'; render(); break;
+    }
+    case 'tile-mode': S.editingTile={...S.editingTile,mode:v,timerSeconds:timerSecondsFor(S.editingTile)}; render(); break;
+    case 'tile-diff': S.editingTile={...S.editingTile,difficulty:parseInt(v)}; render(); break;
+    case 'tile-timer': S.editingTile={...S.editingTile,timerSeconds:clampTimerSeconds(v)}; render(); break;
+    case 'tile-cat': {
+      const cats=S.editingTile.selectedCats||[];
+      const has=cats.includes(v);
+      if(has&&cats.length===1) break;
+      const next=has?cats.filter(c=>c!==v):[...cats,v];
+      S.editingTile={...S.editingTile,selectedCats:next,selectedPats:next.flatMap(c=>PATS_BY_CAT[c])};
+      render(); break;
+    }
+    case 'tile-qcount': S.editingTile={...S.editingTile,questionCount:parseInt(v)}; render(); break;
+    case 'save-tile': {
+      const name=(document.getElementById('tile-name')?.value||'').trim()||`Tile ${S.editingTileIdx+1}`;
+      const typedTimer = syncTimerInput('tile');
+      if (typedTimer) S.editingTile={...S.editingTile,timerSeconds:typedTimer};
+      const tiles=S.homeTiles||BUILT_IN_PRESETS.map(p=>({...p}));
+      tiles[S.editingTileIdx]={...S.editingTile,name,timerSeconds:timerSecondsFor(S.editingTile)};
+      S.homeTiles=tiles; saveHomeTiles();
+      S.homeView='settings'; render(); break;
+    }
+    case 'reset-tiles':
+      if (!confirm('Reset home tiles to defaults?')) break;
+      S.homeTiles=BUILT_IN_PRESETS.map(p=>({...p})); saveHomeTiles(); render(); break;
+    case 'close-tile-edit': S.homeView='settings'; render(); break;
+    case 'go-presets': S.tab='training'; S.trainingView='presets'; render(); break;
+    case 'go-history': S.tab='training'; S.trainingView='history'; render(); break;
+    case 'go-back': S.trainingView='quick'; render(); break;
+    case 'go-presets-view': S.trainingView='presets'; render(); break;
+    // Legacy setup actions (Train tab setup screen)
+    case 'setup': S.setupMode=v; savePrefs(); render(); break;
+    case 'mode': S.mode=v; S.timerSeconds=timerSecondsFor(S); savePrefs(); render(); break;
+    case 'diff': S.difficulty=parseInt(v); savePrefs(); render(); break;
+    case 'timer': S.timerSeconds=clampTimerSeconds(v); savePrefs(); render(); break;
+    case 'qcount': S.questionCount=parseInt(v); savePrefs(); render(); break;
+    case 'toggle-cat': {
+      const has=S.selectedCats.includes(v);
+      if (has && S.selectedCats.length===1) break;
+      S.selectedCats=has?S.selectedCats.filter(c=>c!==v):[...S.selectedCats,v];
+      S.selectedPats=S.selectedCats.flatMap(c=>PATS_BY_CAT[c]);
+      savePrefs(); render(); break;
+    }
+    case 'toggle-pat': {
+      const has=S.selectedPats.includes(v);
+      if (has && S.selectedPats.length===1) break;
+      S.selectedPats=has?S.selectedPats.filter(p=>p!==v):[...S.selectedPats,v];
+      savePrefs(); render(); break;
+    }
+    case 'begin': {
+      const typedTimer = syncTimerInput('setup');
+      if (typedTimer) S.timerSeconds=typedTimer;
+      savePrefs();
+      doStartSession(); break;
+    }
+    // Preset CRUD
+    case 'preset-start': S.tab='training'; doStartSession(el.dataset.id); break;
+    case 'preset-new': {
+      S.editingPreset={id:'',name:'',tier:'',difficulty:S.difficulty,mode:S.mode,
+        questionCount:S.questionCount,timerSeconds:S.timerSeconds,setupMode:'simple',
+        selectedCats:[...S.selectedCats],selectedPats:[...S.selectedPats]};
+      S.trainingView='preset-edit'; render(); break;
+    }
+    case 'preset-edit-btn': {
+      const p=S.presets.find(p=>p.id===el.dataset.id);
+      if(p){S.editingPreset={...p};S.trainingView='preset-edit';render();}
+      break;
+    }
+    case 'preset-delete': {
+      if (!confirm('Delete this preset?')) break;
+      const id=el.dataset.id||S.editingPreset?.id;
+      S.presets=S.presets.filter(p=>p.id!==id);
+      savePresets();
+      if(S.currentPresetId===id) S.currentPresetId=null;
+      S.trainingView='presets'; render(); break;
+    }
+    case 'preset-save': {
+      const name=(document.getElementById('preset-name')?.value||'').trim()||'My preset';
+      const typedTimer = syncTimerInput('preset');
+      if (typedTimer) S.editingPreset={...S.editingPreset,timerSeconds:typedTimer};
+      const ep={...S.editingPreset,name,timerSeconds:timerSecondsFor(S.editingPreset)};
+      if(!ep.id) ep.id='cp-'+Date.now();
+      const idx=S.presets.findIndex(p=>p.id===ep.id);
+      if(idx>=0) S.presets[idx]=ep; else S.presets.push(ep);
+      savePresets(); S.trainingView='presets'; render(); break;
+    }
+    // Preset edit field actions
+    case 'ep-mode': S.editingPreset={...S.editingPreset,mode:v,timerSeconds:timerSecondsFor(S.editingPreset)}; render(); break;
+    case 'ep-timer': S.editingPreset={...S.editingPreset,timerSeconds:clampTimerSeconds(v)}; render(); break;
+    case 'ep-diff':
+      if (v==='adaptive') S.editingPreset={...S.editingPreset,setupMode:'smart'};
+      else S.editingPreset={...S.editingPreset,setupMode:'simple',difficulty:parseInt(v)};
+      render(); break;
+    case 'ep-cat': {
+      const cats=S.editingPreset.selectedCats;
+      const has=cats.includes(v);
+      if(has&&cats.length===1) break;
+      const next=has?cats.filter(c=>c!==v):[...cats,v];
+      S.editingPreset={...S.editingPreset,selectedCats:next,selectedPats:next.flatMap(c=>PATS_BY_CAT[c])};
+      render(); break;
+    }
+    case 'ep-qcount': S.editingPreset={...S.editingPreset,questionCount:parseInt(v)}; render(); break;
+    // Active round
+    case 'digit': appendInput(v); break;
+    case 'back': backspace(); break;
+    case 'clear': clearInput(); break;
+    case 'sign': toggleSign(); break;
+    case 'submit': doSubmit(); break;
+    case 'tip': toggleTip(); break;
+    case 'tip-close': setTipVisible(false); break;
+    case 'noop': break;
+    // Complete screen
+    case 'save-note': {
+      const note=(document.getElementById('session-note')?.value||'').trim();
+      S.sessionNote=note;
+      updateLatestHistoryNote(note);
+      if(S.currentPresetId&&note) updatePresetNote(S.currentPresetId,note);
+      S.status='idle'; S.currentPresetId=null; render(); break;
+    }
+    case 'quick-restart': {
+      const pid=S.currentPresetId;
+      doStartSession(pid); break;
+    }
+    case 'again': S.status='idle'; S.currentPresetId=null; render(); break;
+  }
+});
+
+document.getElementById('phone').addEventListener('change', e=>{
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const v = clampTimerSeconds(el.value);
+  switch(el.dataset.a) {
+    case 'timer-input':
+      S.timerSeconds=v; el.value=v; savePrefs(); break;
+    case 'tile-timer-input':
+      S.editingTile={...S.editingTile,timerSeconds:v}; el.value=v; break;
+    case 'ep-timer-input':
+      S.editingPreset={...S.editingPreset,timerSeconds:v}; el.value=v; break;
+  }
+});
+
+document.addEventListener('keydown', e=>{
+  if (S.status!=='active') return;
+  const tag = e.target?.tagName;
+  if (tag==='INPUT' || tag==='TEXTAREA') return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); appendInput(e.key); return; }
+  if (e.key==='.' || e.key===',') { e.preventDefault(); appendInput('.'); return; }
+  if (e.key==='-' || e.key==='−') { e.preventDefault(); toggleSign(); return; }
+  if (e.key==='Backspace') { e.preventDefault(); backspace(); return; }
+  if (e.key==='Delete' || e.key==='Escape') { e.preventDefault(); clearInput(); return; }
+  if (e.key==='Enter') { e.preventDefault(); doSubmit(); }
+});
+
+// ══════════════════════════════════════════════════════════════════
+// RECOVERY / BACKUP
+// ══════════════════════════════════════════════════════════════════
+const BACKUP_KEYS = ['ma_prefs','ma_presets','ma_home_tiles','ma_smart','ma_hist','ma_theme'];
+function exportBackup() {
+  const data = { _app:'math-arena', _version:1, _exported:new Date().toISOString(), store:{} };
+  BACKUP_KEYS.forEach(k=>{ const v=localStorage.getItem(k); if(v!=null) data.store[k]=v; });
+  // include per-preset history keys
+  for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith('ma_ph_')) data.store[k]=localStorage.getItem(k); }
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `math-arena-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || data._app!=='math-arena' || !data.store) { alert('Not a valid Math Arena backup file.'); return; }
+      if (!confirm('Restore this backup? It will overwrite current progress.')) return;
+      Object.entries(data.store).forEach(([k,v])=>{ try{ localStorage.setItem(k, v); }catch(e){} });
+      location.reload();
+    } catch(e) { alert('Could not read backup file.'); }
+  };
+  reader.readAsText(file);
+}
+function resetAllData() {
+  const toRemove = [];
+  for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith('ma_')) toRemove.push(k); }
+  toRemove.forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+document.addEventListener('change', e=>{
+  if (e.target && e.target.id==='import-file' && e.target.files && e.target.files[0]) {
+    importBackup(e.target.files[0]);
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+loadTheme();
+loadPrefs();
+loadPresets();
+loadHomeTiles();
+loadSmartMemory();
+render();
+
+// Live clock
+function updateClock() {
+  const el=document.getElementById('clock');
+  if(!el) return;
+  const now=new Date();
+  el.textContent=`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+updateClock();
+setInterval(updateClock, 10000);
+</script>
+</body>
+</html>

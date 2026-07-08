@@ -1,0 +1,16 @@
+{
+  "name": "math-arena",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Mobile-first mental math trainer prototype.",
+  "scripts": {
+    "start": "node scripts/serve-static.js"
+  },
+  "keywords": [
+    "mental-math",
+    "math-trainer",
+    "adaptive-learning",
+    "static-app"
+  ],
+  "license": "MIT"
+}
